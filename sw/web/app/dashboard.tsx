@@ -72,6 +72,7 @@ function isRenewedListing(condition: WatchView["condition"] | undefined): boolea
 const RETAILER_NAMES: Record<string, string> = {
   newegg: "Newegg",
   amazon: "Amazon",
+  "amazon-business": "Amazon Business",
   bestbuy: "Best Buy",
   microcenter: "Micro Center",
   walmart: "Walmart",

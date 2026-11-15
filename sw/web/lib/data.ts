@@ -278,6 +278,7 @@ async function loadFromDb(rates: UsdRates): Promise<{
           const is3rdParty =
             seller !== "" &&
             seller !== "Amazon" &&
+            seller !== "Amazon Business" &&
             seller !== "MSI" &&
             seller !== "Best Buy" &&
             seller !== "LDLC" &&

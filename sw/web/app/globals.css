@@ -401,7 +401,7 @@
 .cat-other { background: linear-gradient(135deg, #64748b, #475569); }
 /* Retailer pills — brand-tinted */
 .ret-newegg { background: rgba(245, 124, 32, 0.16); color: #f57c20; border-color: rgba(245, 124, 32, 0.32); }
-.ret-amazon { background: rgba(255, 153, 0, 0.16); color: #cc7a00; border-color: rgba(255, 153, 0, 0.34); }
+.ret-amazon, .ret-amazon-business { background: rgba(255, 153, 0, 0.16); color: #cc7a00; border-color: rgba(255, 153, 0, 0.34); }
 .ret-bestbuy { background: rgba(37, 99, 235, 0.16); color: #2563eb; border-color: rgba(37, 99, 235, 0.32); }
 .ret-msi { background: rgba(220, 38, 38, 0.16); color: #dc2626; border-color: rgba(220, 38, 38, 0.32); }
 .ret-ldlc { background: rgba(99, 102, 241, 0.16); color: #6366f1; border-color: rgba(99, 102, 241, 0.32); }
@@ -420,7 +420,8 @@
   border-color: rgba(245, 158, 11, 0.38);
   font-weight: 700;
 }
-.stockwatch-root[data-theme="dark"] .ret-amazon { color: #ffb84d; }
+.stockwatch-root[data-theme="dark"] .ret-amazon,
+.stockwatch-root[data-theme="dark"] .ret-amazon-business { color: #ffb84d; }
 .stockwatch-root[data-theme="dark"] .ret-newegg { color: #ffa55c; }
 .stockwatch-root[data-theme="dark"] .ret-ldlc { color: #a5b4fc; }
 .stockwatch-root[data-theme="dark"] .ret-msi { color: #f87171; }

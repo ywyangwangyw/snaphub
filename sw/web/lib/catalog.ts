@@ -284,7 +284,8 @@ function identify(w: WatchView): Identity {
   const sku = (w.mpn ?? "").trim();
   const url = w.url ?? "";
   switch (w.retailer) {
-    case "amazon": {
+    case "amazon":
+    case "amazon-business": {
       const asin = url.match(/\/dp\/([A-Z0-9]{10})/i)?.[1] ?? (/^B0[A-Z0-9]{8}$/i.test(sku) ? sku : "");
       if (asin) return { id: asin.toUpperCase(), kind: "asin", listingId: asin.toUpperCase() };
       break;
