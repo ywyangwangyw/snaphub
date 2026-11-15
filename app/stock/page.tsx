@@ -15,7 +15,7 @@ export const metadata = {
 };
 
 export default async function StockPage() {
-  const { products, poller, stats, rates, catalog } = await loadData();
+  const { products, poller, stats, rates, catalog, manufacturerItems } = await loadData();
   return (
     <div className="min-h-screen bg-black">
       <AdminBar title="Stockwatch" />
@@ -28,6 +28,7 @@ export default async function StockPage() {
           stats={stats}
           rates={rates}
           catalog={catalog}
+          manufacturerItems={manufacturerItems}
         />
       </div>
     </div>

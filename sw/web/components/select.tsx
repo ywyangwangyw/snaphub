@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import * as RadixSelect from "@radix-ui/react-select";
 
 export interface DropdownOption {
@@ -26,6 +27,21 @@ export function Dropdown({
   ariaLabel?: string;
   placeholder?: string;
 }) {
+  const [portal, setPortal] = useState<HTMLElement | null>(null);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>(".stockwatch-root");
+    setPortal(root);
+    const read = () => {
+      const t = root?.getAttribute("data-theme");
+      setTheme(t === "light" ? "light" : "dark");
+    };
+    read();
+    if (!root) return;
+    const obs = new MutationObserver(read);
+    obs.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => obs.disconnect();
+  }, []);
   return (
     <RadixSelect.Root value={value} onValueChange={onValueChange}>
       <RadixSelect.Trigger className="dd-trigger" aria-label={ariaLabel}>
@@ -45,9 +61,10 @@ export function Dropdown({
           </svg>
         </RadixSelect.Icon>
       </RadixSelect.Trigger>
-      <RadixSelect.Portal>
+      <RadixSelect.Portal container={portal ?? undefined}>
         <RadixSelect.Content
           className="dd-content"
+          data-theme={theme}
           position="popper"
           sideOffset={6}
           align="start"

@@ -201,6 +201,29 @@ export const listingImages = pgTable(
 
 export type ListingImageRow = typeof listingImages.$inferSelect;
 
+/** Official AIB manufacturer SKUs — unique part numbers, no retailer/stock. */
+export const catalogItems = pgTable(
+  "catalog_items",
+  {
+    key: text("key").primaryKey(),
+    mpn: text("mpn").notNull(),
+    nameEn: text("name_en").notNull(),
+    nameZh: text("name_zh"),
+    maker: text("maker").notNull(),
+    model: text("model").notNull(),
+    type: text("type").notNull().default("gpu"),
+    imageUrl: text("image_url").notNull(),
+    urlEn: text("url_en"),
+    urlZh: text("url_zh"),
+    official: boolean("official").notNull().default(true),
+    source: text("source"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("catalog_items_maker_idx").on(t.maker), index("catalog_items_model_idx").on(t.model)],
+);
+
+export type CatalogItemRow = typeof catalogItems.$inferSelect;
+
 /**
  * Audit log of restock alert emails. One row per (watch, listing) alert sent.
  * The poller consults the most recent row for a (watch_id, mpn) before sending

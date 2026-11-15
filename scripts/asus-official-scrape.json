@@ -1,0 +1,410 @@
+[
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060-8g-a/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/25ad0cbc-10f9-4272-b8ff-138b27a8834b",
+    "modelSlug": "DUAL-RTX5060-8G-A",
+    "nameEn": "ASUS Dual GeForce RTX 5060 8GB GDDR7 Advanced",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060-8g-a/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/dual/dual-rtx5060-8g-a/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060-o8g-a/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/19c95778-a1cc-4d40-bfab-6728fe81bb99",
+    "modelSlug": "DUAL-RTX5060-O8G-A",
+    "nameEn": "ASUS Dual GeForce RTX 5060 8GB GDDR7 OC Edition Advanced",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060-o8g-a/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/dual/dual-rtx5060-o8g-a/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5070-o12g-evo/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/f6afda28-b9d4-44fa-89a1-73abf33877bf",
+    "modelSlug": "DUAL-RTX5070-O12G-EVO",
+    "nameEn": "ASUS Dual GeForce RTX 5070 EVO OC Edition 12GB GDDR7",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5070-o12g-evo/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/dual/dual-rtx5070-o12g-evo/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5070-12g-evo/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/b75aa38c-f5af-4f17-ad7c-791aeedcfe3b",
+    "modelSlug": "DUAL-RTX5070-12G-EVO",
+    "nameEn": "ASUS Dual GeForce RTX 5070 EVO 12GB GDDR7",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5070-12g-evo/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/dual/dual-rtx5070-12g-evo/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060ti-16g-evo/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/257d7ae9-0715-44d4-9b25-83207c02659e",
+    "modelSlug": "DUAL-RTX5060TI-16G-EVO",
+    "nameEn": "ASUS Dual GeForce RTX 5060 Ti EVO 16GB GDDR7",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060ti-16g-evo/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/dual/dual-rtx5060ti-16g-evo/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o16g-evo/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/ff285bb6-3399-4715-982b-05eabab2da3c",
+    "modelSlug": "DUAL-RTX5060TI-O16G-EVO",
+    "nameEn": "ASUS Dual GeForce RTX 5060 Ti EVO OC Edition 16GB GDDR7",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o16g-evo/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o16g-evo/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060-8g-evo/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/0078698f-fa94-4638-8752-625297f8357c",
+    "modelSlug": "DUAL-RTX5060-8G-EVO",
+    "nameEn": "ASUS Dual GeForce RTX 5060 EVO 8GB GDDR7",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060-8g-evo/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/dual/dual-rtx5060-8g-evo/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060-o8g-evo/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/f0de1e52-206e-4dab-9a4d-4c528a48d9fa",
+    "modelSlug": "DUAL-RTX5060-O8G-EVO",
+    "nameEn": "ASUS Dual GeForce RTX 5060 EVO OC Edition 8GB GDDR7",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060-o8g-evo/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/dual/dual-rtx5060-o8g-evo/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060-8g-white/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/625589a4-ca3a-40ec-81ae-8c7de969bfe0",
+    "modelSlug": "DUAL-RTX5060-8G-WHITE",
+    "nameEn": "ASUS Dual GeForce RTX 5060 White Edition 8GB GDDR7",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060-8g-white/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/dual/dual-rtx5060-8g-white/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060-o8g-white/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/abb168cf-5ba6-4355-a96d-2bfc1ffcfd91",
+    "modelSlug": "DUAL-RTX5060-O8G-WHITE",
+    "nameEn": "ASUS Dual GeForce RTX 5060 White OC Edition 8GB GDDR7",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060-o8g-white/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/dual/dual-rtx5060-o8g-white/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060ti-8g-white/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/efa05457-49b7-4ed6-9c87-949908c0ef24",
+    "modelSlug": "DUAL-RTX5060TI-8G-WHITE",
+    "nameEn": "ASUS Dual GeForce RTX 5060 Ti 8GB GDDR7 White Edition",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060ti-8g-white/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/dual/dual-rtx5060ti-8g-white/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o8g-white/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/eb7daef4-d07e-4d30-b72c-7c7523700434",
+    "modelSlug": "DUAL-RTX5060TI-O8G-WHITE",
+    "nameEn": "ASUS Dual GeForce RTX 5060 Ti 8GB GDDR7 White OC Edition",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o8g-white/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o8g-white/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o16g-white/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/68f832b6-bc81-4bfa-8c38-c51e9675dd7c",
+    "modelSlug": "DUAL-RTX5060TI-O16G-WHITE",
+    "nameEn": "ASUS Dual GeForce RTX 5060 Ti 16GB GDDR7 White OC Edition",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o16g-white/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o16g-white/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060ti-16g-white/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/8acecddd-c54f-4951-b746-5847bc419d74",
+    "modelSlug": "DUAL-RTX5060TI-16G-WHITE",
+    "nameEn": "ASUS Dual GeForce RTX 5060 Ti 16GB GDDR7 White Edition",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060ti-16g-white/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/dual/dual-rtx5060ti-16g-white/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5080-o16g-btf-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/a05387f0-c15f-4937-b3ac-77651dcc537b",
+    "modelSlug": "TUF-RTX5080-O16G-BTF-GAMING",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5080-o16g-btf-gaming/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5080-o16g-btf-gaming/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5080-16g-btf-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/fbdde9c8-4551-44f7-8741-ebf969679fb9",
+    "modelSlug": "TUF-RTX5080-16G-BTF-GAMING",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5080-16g-btf-gaming/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5080-16g-btf-gaming/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070ti-o16g-btf-white/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/7ea860c4-1d8c-4fa4-a72a-efe409914cc3",
+    "modelSlug": "TUF-RTX5070TI-O16G-BTF-WHITE",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070ti-o16g-btf-white/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070ti-o16g-btf-white/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070ti-16g-btf-white/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/2326f604-9ec1-432a-aa19-5f559527d604",
+    "modelSlug": "TUF-RTX5070TI-16G-BTF-WHITE",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070ti-16g-btf-white/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070ti-16g-btf-white/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070ti-o16g-white-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/ef69dd45-9845-4fe9-baff-423b57300dda",
+    "modelSlug": "TUF-RTX5070TI-O16G-WHITE-GAMING",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070ti-o16g-white-gaming/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070ti-o16g-white-gaming/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060-8g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/bb703057-95c8-4b78-91e2-f176aa645c96",
+    "modelSlug": "TUF-RTX5060-8G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060-8g-gaming/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060-8g-gaming/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060-o8g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/50000dec-9a3b-44e0-aa7e-69123370cd4e",
+    "modelSlug": "TUF-RTX5060-O8G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060-o8g-gaming/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060-o8g-gaming/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060ti-16g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/ade1d322-a774-4e82-82ae-5bec416e07b0",
+    "modelSlug": "TUF-RTX5060TI-16G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060ti-16g-gaming/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060ti-16g-gaming/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060ti-8g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/b8fd7b3c-8d9e-4298-a21f-f45c9ae8906f",
+    "modelSlug": "TUF-RTX5060TI-8G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060ti-8g-gaming/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060ti-8g-gaming/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060ti-o8g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/716691ca-50a0-4428-8f65-9ba5609e6714",
+    "modelSlug": "TUF-RTX5060TI-O8G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060ti-o8g-gaming/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060ti-o8g-gaming/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060ti-o16g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/f1012a5f-7aba-4466-9702-ed5b66a451b0",
+    "modelSlug": "TUF-RTX5060TI-O16G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060ti-o16g-gaming/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5060ti-o16g-gaming/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070-12g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/84d2d1e6-aca7-4487-9892-09760ed7731b",
+    "modelSlug": "TUF-RTX5070-12G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070-12g-gaming/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070-12g-gaming/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070-o12g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/3f23e07e-add3-4fa2-8c96-744d2fe56fa8",
+    "modelSlug": "TUF-RTX5070-O12G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070-o12g-gaming/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070-o12g-gaming/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5090-32g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/02151c38-4d77-44c8-aa4a-24b6e7d1f4d6",
+    "modelSlug": "TUF-RTX5090-32G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5090-32g-gaming/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5090-32g-gaming/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5090-o32g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/4aad6290-f858-4712-b9a7-f37b33d5211a",
+    "modelSlug": "TUF-RTX5090-O32G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5090-o32g-gaming/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5090-o32g-gaming/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/ROG-ASTRAL-RTX5090-P32G-EDITION-20/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/873E1588-5B1A-4021-83BD-3BECA4C0747C",
+    "modelSlug": "ROG-ASTRAL-RTX5090-P32G-EDITION-20",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/ROG-ASTRAL-RTX5090-P32G-EDITION-20/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/ROG-ASTRAL-RTX5090-P32G-EDITION-20/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-hatsune-miku-edition/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/D2CD56FB-8E58-4597-892E-E6AC04CC4DB0",
+    "modelSlug": "ROG-ASTRAL-RTX5080-O16G-HATSUNE-MIKU-EDITION",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-hatsune-miku-edition/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-hatsune-miku-edition/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-doom-edition/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/F07B50E8-D32A-4841-B67F-D37FF987F169",
+    "modelSlug": "ROG-ASTRAL-RTX5080-O16G-DOOM-EDITION",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-doom-edition/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-doom-edition/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-32g-btf-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/1C5EFA09-AA40-48DE-9ED4-81C1A0FC7209",
+    "modelSlug": "ROG-ASTRAL-RTX5090-32G-BTF-GAMING",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-32g-btf-gaming/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-32g-btf-gaming/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-o32g-btf-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/E87FA36E-F528-4775-9762-4F6996FFBC88",
+    "modelSlug": "ROG-ASTRAL-RTX5090-O32G-BTF-GAMING",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-o32g-btf-gaming/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-o32g-btf-gaming/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-o32g-white/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/4AD1A5AF-03E6-49EC-BD4B-18A665ACB983",
+    "modelSlug": "ROG-ASTRAL-RTX5090-O32G-WHITE",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-o32g-white/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-o32g-white/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-32g-white/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/2C4DD196-ED7E-46D2-9C59-5165A8BAC2C7",
+    "modelSlug": "ROG-ASTRAL-RTX5090-32G-WHITE",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-32g-white/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-32g-white/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-white/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/4D4ADF9E-B688-4EF5-A348-D0A20DABE611",
+    "modelSlug": "ROG-ASTRAL-RTX5080-O16G-WHITE",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-white/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-white/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-16g-white/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/E67B898C-8BA8-4A77-8175-A4EA75965E80",
+    "modelSlug": "ROG-ASTRAL-RTX5080-16G-WHITE",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-16g-white/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-16g-white/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-dhahab-core/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/34C4C36D-5A07-465C-92FD-A24FE825E0BA",
+    "modelSlug": "ROG-ASTRAL-RTX5080-O16G-DHAHAB-CORE",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-dhahab-core/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-dhahab-core/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-lc-rtx5090-o32g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/89CC6037-6B3D-4BAA-A17C-8B843D1D92E0",
+    "modelSlug": "ROG-ASTRAL-LC-RTX5090-O32G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-lc-rtx5090-o32g-gaming/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-lc-rtx5090-o32g-gaming/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-lc-rtx5090-32g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/C949674C-1074-45AF-91B8-1C7332A9D68A",
+    "modelSlug": "ROG-ASTRAL-LC-RTX5090-32G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-lc-rtx5090-32g-gaming/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-lc-rtx5090-32g-gaming/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-o32g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/128A96DB-DA90-4C45-A7A7-2A56F9F4F48A",
+    "modelSlug": "ROG-ASTRAL-RTX5090-O32G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-o32g-gaming/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-o32g-gaming/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-32g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/571FED11-4228-431D-90EC-DDE6BE15C76F",
+    "modelSlug": "ROG-ASTRAL-RTX5090-32G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-32g-gaming/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-32g-gaming/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-16g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/A6E797DF-0199-45A3-AA62-7E6691E95693",
+    "modelSlug": "ROG-ASTRAL-RTX5080-16G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-16g-gaming/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-16g-gaming/"
+  },
+  {
+    "href": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-gaming/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/D2014DA5-2608-405F-A7AD-BDD8F6CE1F91",
+    "modelSlug": "ROG-ASTRAL-RTX5080-O16G-GAMING",
+    "nameEn": "",
+    "urlEn": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-gaming/",
+    "urlZh": "https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-gaming/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/proart/proart-rtx5090-32g/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/16dbc601-3e1f-4e3c-b66e-89c3e9637843",
+    "modelSlug": "PROART-RTX5090-32G",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/proart/proart-rtx5090-32g/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/proart/proart-rtx5090-32g/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/proart/proart-rtx5090-o32g/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/7f23e847-447e-47d5-8c1b-1ae43b7b8b51",
+    "modelSlug": "PROART-RTX5090-O32G",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/proart/proart-rtx5090-o32g/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/proart/proart-rtx5090-o32g/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/proart/proart-rtx5070ti-16g/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/8fe6216b-a638-4266-a67c-d10d3f79f0ad",
+    "modelSlug": "PROART-RTX5070TI-16G",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/proart/proart-rtx5070ti-16g/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/proart/proart-rtx5070ti-16g/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/proart/proart-rtx5070ti-o16g/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/91aa93b2-a2b1-4c63-94b9-bb1e26a3b2a3",
+    "modelSlug": "PROART-RTX5070TI-O16G",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/proart/proart-rtx5070ti-o16g/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/proart/proart-rtx5070ti-o16g/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/proart/proart-rtx5080-16g/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/8b4578a7-662e-4a3b-a858-85ebf5c98909",
+    "modelSlug": "PROART-RTX5080-16G",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/proart/proart-rtx5080-16g/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/proart/proart-rtx5080-16g/"
+  },
+  {
+    "href": "https://www.asus.com/motherboards-components/graphics-cards/proart/proart-rtx5080-o16g/",
+    "imageUrl": "https://dlcdnwebimgs.asus.com/gain/0179a417-7055-4935-9524-3fd4036b0693",
+    "modelSlug": "PROART-RTX5080-O16G",
+    "nameEn": "",
+    "urlEn": "https://www.asus.com/motherboards-components/graphics-cards/proart/proart-rtx5080-o16g/",
+    "urlZh": "https://www.asus.com.cn/motherboards-components/graphics-cards/proart/proart-rtx5080-o16g/"
+  }
+]

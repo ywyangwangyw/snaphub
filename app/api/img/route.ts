@@ -35,7 +35,7 @@ function hashUrl(url: string): string {
 export async function GET(req: NextRequest) {
   const u = req.nextUrl.searchParams.get("u");
   if (!u || !/^https?:\/\//i.test(u)) {
-    return new Response(null, { status: 404, headers: { "Cache-Control": "public, max-age=300" } });
+    return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   }
 
   const urlHash = hashUrl(u);
@@ -94,7 +94,7 @@ export async function GET(req: NextRequest) {
     // fall through to 404
   }
 
-  return new Response(null, { status: 404, headers: { "Cache-Control": "public, max-age=300" } });
+  return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
 }
 
 /** Read a cached image from Neon via the HTTP driver. Returns the raw bytes

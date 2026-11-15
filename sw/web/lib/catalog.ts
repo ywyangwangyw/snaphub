@@ -1,32 +1,27 @@
 /**
- * Catalog model — two levels, built server-side from the latest snapshot of
- * every listing we track:
+ * Catalog model — two levels:
  *
- *   CatalogItem   The lowest level: one row per retailer product identifier
- *                 (Amazon ASIN, Newegg item number, Best Buy SKU, LDLC
- *                 reference, MSI store id). It carries identity only — name,
- *                 maker, model, type, manufacturer part number — never a
- *                 price. The same ASIN seen on amazon.com / .ca / .de is ONE
- *                 catalog item with several offers.
+ *   ManufacturerItem  One AIB-manufactured SKU (the manufacturer part
+ *                     number). No retailer, no stock, no duplicates.
+ *                     Built from official brand catalogs plus unique MPNs
+ *                     the poller has seen.
  *
- *   CatalogOffer  A catalog item at one storefront (country) in one
- *                 condition: price, currency, stock, URL. Newegg's `…R`
- *                 (open box) and `9UB…` (marketplace) item numbers are
- *                 offers on the base item, not separate items.
+ *   CatalogProduct    A retailer-side product — Newegg / Amazon / Best Buy
+ *                     listings of that manufactured SKU. Several retailers
+ *                     can sell the same ManufacturerItem.
  *
- *   CatalogProduct The real-world thing — e.g. "ASUS ROG Astral RTX 5090
- *                 OC" — a group of catalog items sold by different retailers
- *                 / distributors. Items are matched by manufacturer part
- *                 number when any retailer exposes one, else by a variant
- *                 signature derived from the title (maker + product line +
- *                 VRAM + OC + colour/cooling modifiers). This is where
- *                 cross-retailer price and availability comparison lives.
+ *   CatalogItem       A retailer identifier (ASIN, Newegg item #, …) under
+ *                     a CatalogProduct. Used only inside the Products tab.
  */
 import { classifyGpuModel, extractGpuMpn, inferGpuBrand, looksLikeMpn } from "@stockwatch/adapters";
 
 import type { ProductView, WatchView } from "./demo";
 import type { UsdRates } from "./data";
 import { canonicalMsiModelName, lookupMpn, type MpnSource } from "./mpn-db";
+import { OFFICIAL_SKUS, officialNameZh, type OfficialSku } from "./official-catalog";
+import { isDesktopListing, looksLikeSystemTitle } from "./listing-kind";
+
+export { isDesktopListing, looksLikeSystemTitle } from "./listing-kind";
 
 export type { MpnSource } from "./mpn-db";
 
@@ -79,6 +74,10 @@ export interface CatalogItem {
 export interface CatalogProduct {
   key: string;
   name: string;
+  /** Official Chinese name from the brand's CN site (or a composed line name). */
+  nameZh?: string;
+  /** True when this product is in an official AIB catalog (EN/CN). */
+  official?: boolean;
   maker: string;
   model: string;
   type: CatalogType;
@@ -96,6 +95,26 @@ export interface CatalogProduct {
   minUsdCountry: string | null;
   imageUrl: string | null;
   trackedProductName: string;
+}
+
+/** One manufactured AIB SKU — the catalog item. Identity only. */
+export interface ManufacturerItem {
+  key: string;
+  mpn: string | null;
+  nameEn: string;
+  nameZh: string | null;
+  maker: string;
+  model: string;
+  type: CatalogType;
+  imageUrl: string | null;
+  urlEn: string | null;
+  urlZh: string | null;
+  official: boolean;
+  /** Retailers that currently list this manufactured SKU. */
+  soldBy: string[];
+  /** Best live listing URL per retailer (in-stock / cheapest first). */
+  soldByUrls: Record<string, string>;
+  linkedProducts: { key: string; name: string; retailers: string[] }[];
 }
 
 // --- Helpers ----------------------------------------------------------------
@@ -159,6 +178,9 @@ const SYSTEM_BRANDS: [RegExp, string][] = [
   [/\bGainward\b|\bPhoenix\b|\bPython\b/i, "Gainward"],
   [/\bPalit\b|\bGameRock\b|\bGamingPro\b/i, "Palit"],
   [/\bInno3D\b|\biChill\b/i, "Inno3D"],
+  [/\bGALAX\b|\bKFA2\b/i, "GALAX"],
+  [/\bColorful\b|\biGame\b|\bColorfire\b|\bBattle\s*-?Ax\b/i, "COLORFUL"],
+  [/\bMAXSUN\b|\biCraft\b/i, "MAXSUN"],
   [/\bAlphacool\b/i, "Alphacool"],
   [/\bCyberGeek\b/i, "CyberGeek"],
 ];
@@ -170,6 +192,8 @@ const MPN_PREFIX_BRANDS: [RegExp, string][] = [
   [/^VCG|^VCN/i, "PNY"],
   [/^(?:ROG|TUF|DUAL|PRIME|PROART|ASTRAL|STRIX)-/i, "ASUS"],
   [/^NE\d/i, "Palit"],
+  [/^[NC]50/i, "Inno3D"],
+  [/^MS-/i, "MAXSUN"],
 ];
 
 /** Storefronts that only sell their own brand. */
@@ -209,6 +233,8 @@ const EXCLUSIVE_LINE_BRANDS: [RegExp, string][] = [
   [/\b(?:ASTRAL|STRIX|PROART|NOCTUA|TUF|PRIME|DUAL(?![-\s]?(?:FAN|SLOT|BIOS)))\b/i, "ASUS"],
   [/\b(?:TWIN\s+EDGE|SOLID(?:\s+CORE)?|SOLO|AMP\s+(?:EXTREME|WHITE)|APOCALYPSE)\b/i, "ZOTAC"],
   [/\b(?:EPIC-?X|XLR8)\b/i, "PNY"],
+  [/\b(?:iGame|Battle\s*-?Ax|COLORFIRE|MEOW-ORG)\b/i, "COLORFUL"],
+  [/\b(?:iCraft|TerminatorX3)\b/i, "MAXSUN"],
 ];
 /** Brands the shared normalizer doesn't know, so a stray "GIGABYTE" prefix
  *  on the Amazon title would otherwise win. */
@@ -216,12 +242,7 @@ const MINOR_GPU_BRANDS: [RegExp, string][] = [
   [/\bYeston\b/i, "Yeston"],
   [/\bCyberGeek\b/i, "CyberGeek"],
 ];
-const AIB_NAMED_RE = /\b(?:ASUS|GIGABYTE|MSI|ZOTAC|PNY|EVGA|PALIT|INNO3D|GAINWARD|COLORFUL)\b/i;
-
-/** Titles that describe a whole system rather than a card. */
-export function looksLikeSystemTitle(title: string): boolean {
-  return /\b(?:gaming\s+pc|desktop|laptop|notebook|gaming\s+computer|copilot\+\s*pc|\bpc\s+desktop|mini\s+pc|workstation)\b/i.test(title);
-}
+const AIB_NAMED_RE = /\b(?:ASUS|GIGABYTE|MSI|ZOTAC|PNY|EVGA|PALIT|INNO3D|GAINWARD|COLORFUL|COLORFIRE|GALAX|KFA2|MAXSUN|YESTON|MANLI|ASROCK)\b/i;
 
 function inferMaker(title: string, mpn: string | null, type: CatalogType, retailer: string): string {
   const firstParty = FIRST_PARTY_MAKER[retailer];
@@ -340,7 +361,7 @@ function stripRevision(mpn: string): string {
 
 /** Canonical MPN for grouping: case/space-insensitive, revision suffix
  *  dropped, PNY's "CR…" certified-refurbished prefix folded into "VCG…". */
-function normMpn(mpn: string): string {
+export function normMpn(mpn: string): string {
   return stripRevision(mpn)
     .toUpperCase()
     .replace(/^CR(\d{3})/, "VCG$1")
@@ -381,7 +402,7 @@ function mpnVram(mpn: string): string {
  *  a maker + model. Anything not listed here is treated as marketing noise. */
 const LINE_TOKENS = new Set([
   // ASUS
-  "ROG", "ASTRAL", "STRIX", "TUF", "PRIME", "PROART", "DUAL", "NOCTUA", "EVO", "BTF", "LC", "MATRIX",
+  "ROG", "ASTRAL", "STRIX", "TUF", "PRIME", "PROART", "DUAL", "NOCTUA", "EVO", "ADVANCED", "BTF", "LC", "MATRIX",
   // GIGABYTE
   "AORUS", "MASTER", "XTREME", "WATERFORCE", "WB", "INFINITY", "WOOD", "ICE", "GAMING", "WINDFORCE",
   "AERO", "EAGLE", "SFF", "MAX", "V2",
@@ -464,6 +485,8 @@ function mpnTokens(mpn: string, maker: string): string[] {
     for (const part of up.split(/[-\s]+/)) {
       if (part !== "GAMING" && LINE_TOKENS.has(part)) out.push(part);
     }
+    // Dual / Prime "Advanced" SKUs end in -A (DUAL-RTX5060-O8G-A).
+    if (/-(?:O?\d{1,2}G-)?A(?:-GAMING)?$/.test(up)) out.push("ADVANCED");
   } else if (maker === "GIGABYTE") {
     // GV-N5080AORUS M-16GD → AORUS, MASTER. Middle = between model and -16GD.
     const mid = up.replace(/^GV-N\d{3,4}T?/, "").replace(/-?\d{1,2}GD?(?:\s+G\d{2})?$/, "").trim();
@@ -557,6 +580,17 @@ function sigKey(s: Signature): string {
   return `${sigBase(s)}|${[...s.tokens].sort().join("+")}`;
 }
 
+/** In-stock cheapest listing URL for a retailer on this product. */
+function bestRetailerUrl(p: CatalogProduct, retailer: string): string | null {
+  const offers = p.items.flatMap((i) => i.offers).filter((o) => o.retailer === retailer && o.url);
+  if (offers.length === 0) return null;
+  const ranked = [...offers].sort((a, b) => {
+    if (a.inStock !== b.inStock) return a.inStock ? -1 : 1;
+    return (a.usd ?? Infinity) - (b.usd ?? Infinity);
+  });
+  return ranked[0]?.url || null;
+}
+
 // --- Build ------------------------------------------------------------------
 
 interface ItemBuild extends CatalogItem {
@@ -590,6 +624,7 @@ export function buildCatalog(
       const rawTitle = (w.title ?? "").trim();
       if (!rawTitle && !w.mpn && !w.url) continue;
       const type = (w.category ?? "gpu") as CatalogType;
+      if (isDesktopListing({ category: type, title: rawTitle, productMpn: p.mpn, productName: p.name })) continue;
       const model = classifyGpuModel(rawTitle) ?? productModel ?? "";
       const ident = identify(w);
       const key = `${w.retailer}:${ident.id}`;
@@ -964,6 +999,7 @@ export function buildCatalog(
     out.push({
       key,
       name: bestName,
+      official: false,
       maker,
       model,
       type,
@@ -982,12 +1018,224 @@ export function buildCatalog(
     });
   }
 
-  out.sort(
+  const cards = out.filter((p) => p.type !== "desktop" && !looksLikeSystemTitle(p.name));
+  cards.sort(
     (a, b) =>
       a.model.localeCompare(b.model, undefined, { numeric: true }) ||
       a.type.localeCompare(b.type) ||
       a.maker.localeCompare(b.maker) ||
       a.name.localeCompare(b.name),
   );
-  return out;
+  return annotateOfficialNames(cards);
+}
+
+/** Fold retailer vs official naming so "MSI RTX 5060 8GB GAMING OC" matches
+ *  "MSI GeForce RTX 5060 8G GAMING OC". */
+function canonName(name: string): string {
+  return name
+    .toUpperCase()
+    .replace(/\bNVIDIA\b/g, " ")
+    .replace(/\bGEFORCE\b/g, " ")
+    .replace(/\bGRAPHIC(?:S)?\s+CARDS?\b/g, " ")
+    .replace(/\bVIDEO\s+CARDS?\b/g, " ")
+    .replace(/\bGPU\b/g, " ")
+    .replace(/\b(\d{1,2})\s*GB\b/g, "$1G")
+    .replace(/[^A-Z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Extra keys that retailers use for the same official SKU: ASUS URL slugs
+ *  (`dual-rtx5060-o8g`) and MSI model-name MPNs (`RTX 5060 8G GAMING OC`). */
+function officialMpnKeys(sku: Pick<OfficialSku, "maker" | "nameEn" | "mpn" | "urlEn">): string[] {
+  const keys = new Set<string>();
+  if (sku.mpn) keys.add(normMpn(sku.mpn));
+  if (sku.maker.toUpperCase() === "ASUS" && sku.urlEn) {
+    const slug = sku.urlEn.replace(/\/+$/, "").split("/").pop() ?? "";
+    if (/rtx50/i.test(slug)) keys.add(normMpn(slug.toUpperCase()));
+  }
+  if (sku.maker.toUpperCase() === "MSI") {
+    const msi = sku.nameEn.replace(/^MSI\s+/i, "").replace(/\bGeForce\s+/i, "").trim();
+    if (msi) keys.add(normMpn(msi));
+  }
+  return [...keys];
+}
+
+type OfficialIndex = {
+  byMpn: Map<string, OfficialSku>;
+  byName: Map<string, OfficialSku>;
+  bySig: Map<string, OfficialSku[]>;
+};
+
+let _officialIdx: OfficialIndex | null = null;
+
+function officialIndex(): OfficialIndex {
+  if (_officialIdx) return _officialIdx;
+  const byMpn = new Map<string, OfficialSku>();
+  const byName = new Map<string, OfficialSku>();
+  const bySig = new Map<string, OfficialSku[]>();
+  for (const sku of OFFICIAL_SKUS) {
+    for (const k of officialMpnKeys(sku)) byMpn.set(k, sku);
+    byName.set(canonName(sku.nameEn), sku);
+    const k = sigKey(signatureOf(sku.nameEn, sku.mpn, sku.model, sku.maker));
+    const list = bySig.get(k) ?? [];
+    list.push(sku);
+    bySig.set(k, list);
+  }
+  _officialIdx = { byMpn, byName, bySig };
+  return _officialIdx;
+}
+
+function matchOfficialSku(p: CatalogProduct): OfficialSku | undefined {
+  if (p.type !== "gpu" || looksLikeSystemTitle(p.name)) return;
+  const idx = officialIndex();
+  for (const m of p.mpns) {
+    const hit = idx.byMpn.get(normMpn(m));
+    if (hit) return hit;
+  }
+  const nameHit = idx.byName.get(canonName(p.name));
+  if (nameHit && nameHit.maker.toUpperCase() === (p.maker || "").toUpperCase()) return nameHit;
+  if (!p.maker || !p.model) return;
+  const sig = signatureOf(p.name, p.mpns[0] ?? null, p.model, p.maker);
+  const hits = (idx.bySig.get(sigKey(sig)) ?? []).filter(
+    (s) => s.maker.toUpperCase() === p.maker.toUpperCase(),
+  );
+  if (hits.length === 1) return hits[0];
+}
+
+/** Stamp official EN/ZH names onto retailer products that match an AIB SKU.
+ *  Official SKUs that no retailer lists yet are catalog items, not products. */
+function annotateOfficialNames(products: CatalogProduct[]): CatalogProduct[] {
+  for (const p of products) {
+    const sku = matchOfficialSku(p);
+    if (!sku) continue;
+    p.official = true;
+    p.nameZh = p.nameZh || officialNameZh(sku);
+    if (sku.imageUrl && !p.imageUrl) p.imageUrl = sku.imageUrl;
+    if (sku.mpn && !p.mpns.includes(sku.mpn)) p.mpns.push(sku.mpn);
+  }
+  return products;
+}
+
+/** Unique AIB manufacturer SKUs — one row per part number, no stock. */
+export function buildManufacturerItems(
+  products: CatalogProduct[],
+  stored?: ManufacturerItem[] | null,
+): ManufacturerItem[] {
+  const byMpn = new Map<string, ManufacturerItem>();
+  const byName = new Map<string, ManufacturerItem>();
+  const items: ManufacturerItem[] = [];
+
+  const mergeInto = (prev: ManufacturerItem, it: ManufacturerItem) => {
+    if (!prev.nameZh && it.nameZh) prev.nameZh = it.nameZh;
+    if (!prev.imageUrl && it.imageUrl) prev.imageUrl = it.imageUrl;
+    if (!prev.urlEn && it.urlEn) prev.urlEn = it.urlEn;
+    if (!prev.urlZh && it.urlZh) prev.urlZh = it.urlZh;
+    if (it.official) prev.official = true;
+    if (it.mpn && !prev.mpn) {
+      prev.mpn = it.mpn;
+      byMpn.set(normMpn(it.mpn), prev);
+    }
+  };
+  const add = (it: ManufacturerItem) => {
+    const nk = it.mpn ? normMpn(it.mpn) : "";
+    const nameKey = `${it.maker.toUpperCase()}|${it.nameEn.toUpperCase()}`;
+    if (nk && byMpn.has(nk)) {
+      mergeInto(byMpn.get(nk)!, it);
+      return;
+    }
+    if (byName.has(nameKey)) {
+      mergeInto(byName.get(nameKey)!, it);
+      return;
+    }
+    items.push(it);
+    if (nk) byMpn.set(nk, it);
+    byName.set(nameKey, it);
+  };
+
+  const source = stored && stored.length > 0
+    ? stored
+    : OFFICIAL_SKUS.filter((sku) => sku.mpn && sku.imageUrl).map((sku) => ({
+        key: `mpn:${normMpn(sku.mpn!)}`,
+        mpn: sku.mpn,
+        nameEn: sku.nameEn,
+        nameZh: officialNameZh(sku),
+        maker: sku.maker,
+        model: sku.model,
+        type: "gpu" as const,
+        imageUrl: sku.imageUrl,
+        urlEn: sku.urlEn,
+        urlZh: sku.urlZh,
+        official: true,
+        soldBy: [],
+        soldByUrls: {},
+        linkedProducts: [],
+      }));
+  for (const it of source) add({ ...it, soldBy: [...(it.soldBy ?? [])], soldByUrls: { ...(it.soldByUrls ?? {}) }, linkedProducts: [] });
+
+  // Index Icecat / box-code SKUs under the marketing MPNs retailers actually use.
+  for (const sku of OFFICIAL_SKUS) {
+    const hit =
+      (sku.mpn ? byMpn.get(normMpn(sku.mpn)) : undefined) ??
+      byName.get(`${sku.maker.toUpperCase()}|${sku.nameEn.toUpperCase()}`) ??
+      byName.get(canonName(sku.nameEn));
+    if (!hit) continue;
+    for (const k of officialMpnKeys(sku)) byMpn.set(k, hit);
+    byName.set(canonName(sku.nameEn), hit);
+  }
+
+  const link = (hit: ManufacturerItem | undefined, p: CatalogProduct) => {
+    if (!hit) return;
+    if (!hit.linkedProducts.some((l) => l.key === p.key)) {
+      hit.linkedProducts.push({ key: p.key, name: p.name, retailers: p.retailers });
+    }
+    for (const r of p.retailers) {
+      if (!hit.soldBy.includes(r)) hit.soldBy.push(r);
+      const url = bestRetailerUrl(p, r);
+      if (url && !hit.soldByUrls[r]) hit.soldByUrls[r] = url;
+    }
+  };
+  for (const p of products) {
+    if (p.type !== "gpu" || looksLikeSystemTitle(p.name)) continue;
+    const sku = matchOfficialSku(p);
+    if (sku) {
+      const hit =
+        (sku.mpn ? byMpn.get(normMpn(sku.mpn)) : undefined) ??
+        byName.get(canonName(sku.nameEn));
+      link(hit, p);
+      continue;
+    }
+    const leftoverMpn = p.mpns[0];
+    if (!leftoverMpn || !p.imageUrl || !p.maker) continue;
+    const existing = byMpn.get(normMpn(leftoverMpn));
+    if (existing) {
+      link(existing, p);
+      continue;
+    }
+    add({
+      key: `mpn:${normMpn(leftoverMpn)}`,
+      mpn: leftoverMpn,
+      nameEn: p.name,
+      nameZh: officialNameZh({ maker: p.maker, nameEn: p.name }),
+      maker: p.maker,
+      model: p.model,
+      type: "gpu",
+      imageUrl: p.imageUrl,
+      urlEn: null,
+      urlZh: null,
+      official: false,
+      soldBy: [],
+      soldByUrls: {},
+      linkedProducts: [],
+    });
+    link(byMpn.get(normMpn(leftoverMpn)), p);
+  }
+
+  items.sort(
+    (a, b) =>
+      a.model.localeCompare(b.model, undefined, { numeric: true }) ||
+      a.maker.localeCompare(b.maker) ||
+      a.nameEn.localeCompare(b.nameEn),
+  );
+  return items;
 }

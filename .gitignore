@@ -39,3 +39,4 @@ logs/
 data/
 .local/
 .vercel
+.cursor/

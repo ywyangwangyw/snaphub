@@ -6,17 +6,33 @@ import { createPortal } from "react-dom";
 import type { PollerStatus, ProductView, WatchView } from "@sw/lib/demo";
 import type { PollStats, CoverageCell, MetricRow, PollMetrics, WatchQueueItem } from "@sw/lib/live";
 import type { UsdRates } from "@sw/lib/data";
-import type { CatalogIdKind, CatalogItem, CatalogProduct, CatalogType, MpnSource } from "@sw/lib/catalog";
+import type { CatalogIdKind, CatalogItem, CatalogProduct, CatalogType, ManufacturerItem, MpnSource } from "@sw/lib/catalog";
+import { isDesktopListing } from "@sw/lib/listing-kind";
+import { makerFilterLabel, makerZh, officialNameZh } from "@sw/lib/official-names";
 import { Dropdown } from "@sw/components/select";
 import { HistoryChart } from "./history-chart";
+
+/** Newegg search often stores a guessed ProductImageOriginal `-01.png`
+ *  that 404s. Keep the catalog photo the server already attached. */
+function preferListingImage(
+  incoming: string | null | undefined,
+  existing: string | null | undefined,
+): string | null {
+  const next = incoming?.trim() || null;
+  const keep = existing?.trim() || null;
+  if (next && !/ProductImageOriginal\/[^/]+-01\.(png|jpg)$/i.test(next)) return next;
+  return keep ?? next;
+}
 
 interface DashboardProps {
   items: ProductView[];
   poller: PollerStatus;
   retailers: string[];
   isDemo: boolean;
-  /** Catalog: retailer-id catalog items grouped into products (see lib/catalog). */
+  /** Retailer products grouped for the Products tab. */
   catalog: CatalogProduct[];
+  /** Unique AIB manufacturer part numbers for the Catalog items tab. */
+  manufacturerItems: ManufacturerItem[];
   stats: PollStats | null;
   rates: UsdRates;
 }
@@ -48,6 +64,11 @@ function ConditionBadge({ condition }: { condition: WatchView["condition"] }) {
   return null;
 }
 
+/** Renewed / open-box / used — same badge family, any retailer. */
+function isRenewedListing(condition: WatchView["condition"] | undefined): boolean {
+  return condition === "refurbished" || condition === "open_box" || condition === "used";
+}
+
 const RETAILER_NAMES: Record<string, string> = {
   newegg: "Newegg",
   amazon: "Amazon",
@@ -63,6 +84,7 @@ const RETAILER_NAMES: Record<string, string> = {
   gigabyte: "GIGABYTE",
   nvidia: "NVIDIA",
   ldlc: "LDLC",
+  official: "Official site",
 };
 
 /** Display labels for the country codes we track. */
@@ -129,17 +151,19 @@ function fmtUsd(v: number | null): string {
   return v == null ? "—" : Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-type View = "overview" | "catalog" | "polling" | "add" | "history";
+type View = "deals" | "catalog" | "polling" | "add" | "history";
 /** Sections of the Polling page, each on its own sub-tab. */
 type PollSub = "queue" | "coverage" | "pipelines";
-const VIEWS: readonly View[] = ["overview", "catalog", "polling", "add", "history"];
+const VIEWS: readonly View[] = ["deals", "catalog", "polling", "add", "history"];
 const POLL_SUBS: readonly PollSub[] = ["queue", "coverage", "pipelines"];
+const VIEW_ALIASES: Record<string, View> = { overview: "deals" };
 
 /** Pages live in the URL hash — `#polling/coverage` — so they're linkable
  *  and survive a reload without touching the (single-route) app shell. */
 /** `#<view>` · `#polling/<sub>` · `#polling/queue/<watchId>` (detail layer). */
 function parseHash(hash: string): { view: View; sub: PollSub; detail: string | null } | null {
-  const [v, s, d] = hash.replace(/^#/, "").split("/");
+  const [raw, s, d] = hash.replace(/^#/, "").split("/");
+  const v = raw ? (VIEW_ALIASES[raw] ?? raw) : "";
   if (!v || !(VIEWS as readonly string[]).includes(v)) return null;
   const sub = s && (POLL_SUBS as readonly string[]).includes(s) ? (s as PollSub) : "queue";
   const detail = v === "polling" && sub === "queue" && d ? decodeURIComponent(d) : null;
@@ -198,7 +222,7 @@ function relTime(iso: string | null, now: number | null): string {
   return `${Math.floor(h / 24)}d ago`;
 }
 
-export function Dashboard({ items, poller, retailers, isDemo, stats, rates, catalog }: DashboardProps) {
+export function Dashboard({ items, poller, retailers, isDemo, stats, rates, catalog, manufacturerItems }: DashboardProps) {
   const [live, setLive] = useState(items);
   const [pollerState, setPollerState] = useState(poller);
   const [statsState, setStatsState] = useState<PollStats | null>(stats);
@@ -209,10 +233,9 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
   // (avoids hydration mismatches from Date.now() differing across the two).
   // It's set on mount, then ticks every second.
   const [now, setNow] = useState<number | null>(null);
-  // Pages (top nav): Overview / Polling / History / Add. Keeps the overview
-  // clean by moving the dense polling panel + add form onto their own pages.
+  // Pages (top nav): Live Deals / Catalog / Polling / History / Add.
   // The Polling page is further split into sub-tabs. Both sync to the hash.
-  const [view, setViewState] = useState<View>("overview");
+  const [view, setViewState] = useState<View>("deals");
   const [pollSub, setPollSubState] = useState<PollSub>("queue");
   // Product-group detail layer on the poll queue, addressed by its anchor
   // watch id in the hash so it can be linked to and survives reload.
@@ -250,16 +273,16 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
   // Product whose full-listings modal is open (null = no modal). Replaces the
   // old in-card expand, which could stretch a card across the whole grid when
   // a model had 50+ listings.
-  const [modalProduct, setModalProduct] = useState<ProductView | null>(null);
-  // Overview filters: stock status + retailer + sort + free-text search.
+  const [modalProductId, setModalProductId] = useState<string | null>(null);
+  // Live Deals filters: stock status + retailer + sort + free-text search.
   // Defaults: in-stock only, price low→high — the most useful "what can I
-  // buy cheapest right now" view.
+  // buy cheapest right now" view. Non-US storefronts are paused.
   const [stockFilter, setStockFilter] = useState<StockFilter>("in");
   const [retailerFilter, setRetailerFilter] = useState<string>("all");
-  const [countryFilter, setCountryFilter] = useState<string>("all");
   // Default to GPUs only so accessories (water blocks, coolers, brackets…)
   // don't pollute the GPU product cards — switch to "all" to surface them.
   const [categoryFilter, setCategoryFilter] = useState<string>("gpu");
+  const [showRenewed, setShowRenewed] = useState(false);
   const [sort, setSort] = useState<SortKey>("price-asc");
   const [query, setQuery] = useState("");
 
@@ -277,13 +300,6 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
   const retailersInUse = useMemo(() => {
     const set = new Set<string>();
     for (const p of live) for (const w of p.watches) set.add(w.retailer);
-    return [...set].sort();
-  }, [live]);
-
-  // Countries actually present in the live data (drives the country dropdown).
-  const countriesInUse = useMemo(() => {
-    const set = new Set<string>();
-    for (const p of live) for (const w of p.watches) set.add(w.country);
     return [...set].sort();
   }, [live]);
 
@@ -309,6 +325,7 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
     if (t === "light" || t === "dark") {
       setTheme(t);
       if (root) root.dataset.theme = t;
+      document.documentElement.dataset.swTheme = t;
     }
   }, []);
   const toggleTheme = () => {
@@ -316,6 +333,7 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
       const next = prev === "dark" ? "light" : "dark";
       const root = document.querySelector(".stockwatch-root") as HTMLElement | null;
       if (root) root.dataset.theme = next;
+      document.documentElement.dataset.swTheme = next;
       try {
         localStorage.setItem("sw-theme", next);
       } catch {
@@ -404,6 +422,8 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
         // would render as a fake "Newegg" dummy row. (The poller no longer
         // writes these, but a stale SSE connection could still emit one.)
         if (!snap.mpn) return;
+        if ((snap.country ?? "US").toUpperCase() !== "US") return;
+        if (isDesktopListing({ category: snap.category, title: snap.title })) return;
         setLive((prev) =>
           prev.map((p) => {
             if (p.id !== snap.productId) return p;
@@ -435,9 +455,9 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
               mpn: snap.mpn ?? existing?.mpn ?? null,
               url: snap.url,
               seller: snap.seller ?? existing?.seller ?? null,
-              // Per-listing image (one per retailer SKU/MPN). Falls back to
-              // the per-series productImageUrl in LinkRow on load failure.
-              imageUrl: snap.imageUrl ?? existing?.imageUrl ?? null,
+              // Keep a catalog/CDN photo when the poller snapshot is empty
+              // or is a guessed Newegg `-01.png` that 404s.
+              imageUrl: preferListingImage(snap.imageUrl, existing?.imageUrl),
               updatedAt: snap.updatedAt,
             };
             const watches = existing
@@ -498,8 +518,8 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
         if (stockFilter === "in" && w.status !== "in_stock") return false;
         if (stockFilter === "out" && w.status !== "out_of_stock") return false;
         if (retailerFilter !== "all" && w.retailer !== retailerFilter) return false;
-        if (countryFilter !== "all" && w.country !== countryFilter) return false;
         if (categoryFilter !== "all" && w.category !== categoryFilter) return false;
+        if (!showRenewed && isRenewedListing(w.condition)) return false;
         if (q) {
           const hay = `${w.title ?? ""} ${w.mpn ?? ""} ${w.seller ?? ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -509,7 +529,12 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
       ws = sortWatches(ws, sort, rates);
       return { ...p, watches: ws };
     });
-  }, [live, stockFilter, retailerFilter, countryFilter, categoryFilter, sort, query, rates]);
+  }, [live, stockFilter, retailerFilter, categoryFilter, showRenewed, sort, query, rates]);
+
+  const modalProduct = useMemo(() => {
+    if (!modalProductId) return null;
+    return filtered.find((p) => p.id === modalProductId) ?? live.find((p) => p.id === modalProductId) ?? null;
+  }, [modalProductId, filtered, live]);
 
   const pollerAgeSec =
     now != null && pollerState.lastBeatAt
@@ -544,14 +569,14 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
                 </span>
               )}
             </h1>
-            <div className="tag">Real-time inventory across retailers</div>
+            <div className="tag">Live US deals across retailers</div>
           </div>
         </div>
 
         {/* Pages — top navigation */}
         <nav className="topnav" aria-label="Pages">
-          <a href="#overview" className={`navtab ${view === "overview" ? "active" : ""}`} aria-current={view === "overview" ? "page" : undefined} onClick={(e) => { e.preventDefault(); setView("overview"); }}>
-            Overview
+          <a href="#deals" className={`navtab ${view === "deals" ? "active" : ""}`} aria-current={view === "deals" ? "page" : undefined} onClick={(e) => { e.preventDefault(); setView("deals"); }}>
+            Live Deals
             <span className="navtab-badge">{summary.links}</span>
           </a>
           <a href="#catalog" className={`navtab ${view === "catalog" ? "active" : ""}`} aria-current={view === "catalog" ? "page" : undefined} onClick={(e) => { e.preventDefault(); setView("catalog"); }}>
@@ -596,7 +621,7 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
         </div>
       </div>
 
-      {view === "overview" && (
+      {view === "deals" && (
         <>
           {/* Poller status */}
           <div className="poller">
@@ -632,10 +657,6 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
             </div>
           </div>
 
-          {/* Exchange rates — all prices are shown in USD; this bar shows the
-              rates used so foreign-site prices are transparent. */}
-          <ExchangeRateBar rates={rates} />
-
           {/* Filters */}
           <div className="filters">
             <div className="filter-group">
@@ -659,21 +680,11 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
                 ]}
               />
               <Dropdown
-                ariaLabel="Country"
-                value={countryFilter}
-                onValueChange={setCountryFilter}
-                options={[
-                  { value: "all", label: "All countries" },
-                  ...countriesInUse.map((c) => ({ value: c, label: COUNTRY_NAMES[c] ?? c })),
-                ]}
-              />
-              <Dropdown
                 ariaLabel="Product category"
                 value={categoryFilter}
                 onValueChange={setCategoryFilter}
                 options={[
                   { value: "gpu", label: "Desktop GPUs" },
-                  { value: "desktop", label: "Prebuilt Desktops" },
                   { value: "laptop", label: "Laptops" },
                   { value: "accessory", label: "Accessories" },
                   { value: "all", label: "All categories" },
@@ -690,6 +701,17 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
                   { value: "newest", label: "Newest" },
                 ]}
               />
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showRenewed}
+                aria-label="Show renewed listings"
+                className={`chip renewed-toggle ${showRenewed ? "active" : ""}`}
+                onClick={() => setShowRenewed((v) => !v)}
+                title={showRenewed ? "Hide renewed, open-box, and used listings" : "Show renewed, open-box, and used listings"}
+              >
+                Renewed
+              </button>
             </div>
             <input
               className="filter-search"
@@ -712,7 +734,7 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
                   index={i}
                   polling={polling}
                   modelStatus={statsState?.perModel.find((m) => m.id === p.id) ?? null}
-                  onViewAll={() => setModalProduct(p)}
+                  onViewAll={() => setModalProductId(p.id)}
                   rates={rates}
                   checked={checkedByWatch}
                 />
@@ -777,14 +799,14 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
 
       {view === "add" && <AddForm retailers={retailers} />}
 
-      {view === "catalog" && <CatalogPage products={catalog} />}
+      {view === "catalog" && <CatalogPage products={catalog} manufacturerItems={manufacturerItems} />}
 
       {modalProduct && (
         <ListingsModal
           product={modalProduct}
           now={now}
           polling={polling}
-          onClose={() => setModalProduct(null)}
+          onClose={() => setModalProductId(null)}
           rates={rates}
           checked={checkedByWatch}
         />
@@ -969,59 +991,44 @@ function ListingsModal({
   );
 }
 
-function ExchangeRateBar({ rates }: { rates: UsdRates }) {
-  // Only show the foreign currencies we actually track in listings — not the
-  // full Frankfurter feed (~30 currencies), which would be a wall of numbers.
-  // Stable, friendly order; USD is the base so it's not listed.
-  const tracked = ["GBP", "EUR", "CAD"];
-  const entries = tracked.filter((c) => rates.rates[c] != null);
-  return (
-    <div className="fxbar" title={`All prices converted to USD. Rates as of ${rates.asOf}.`}>
-      <span className="fxbar-label">All prices in USD</span>
-      <span className="fxbar-sep" aria-hidden>·</span>
-      <span className="fxbar-rates">
-        {entries.map((c) => {
-          const r = rates.rates[c]!;
-          return (
-            <span className="fxbar-rate" key={c}>
-              <span className="fxbar-cur">{currencySymbol(c)}</span>
-              <span className="fxbar-val">{r.toFixed(r < 2 ? 4 : 2)}</span>
-              <span className="fxbar-per">/ $1</span>
-            </span>
-          );
-        })}
-      </span>
-      <span className="fxbar-asof">as of {rates.asOf}</span>
-    </div>
-  );
-}
-
 /** Per-listing thumbnail that hides itself on load failure (e.g. Newegg CDN
  *  400s on hotlinks) revealing the neutral placeholder behind it. Uses React
  *  state — not a direct DOM style mutation — so the hidden state survives
  *  SSE-triggered re-renders. Checks both onError AND onLoad(naturalWidth===0)
  *  because a cached 404 response sometimes fires onLoad with a zero-width
  *  image instead of onError. */
-function ThumbImg({ src, alt }: { src: string; alt?: string }) {
-  const ref = useRef<HTMLImageElement>(null);
+function ThumbImg({
+  src,
+  alt,
+  width,
+  height,
+}: {
+  src: string;
+  alt?: string;
+  width?: number;
+  height?: number;
+}) {
+  const [attempt, setAttempt] = useState(0);
   const [errored, setErrored] = useState(false);
-  // Check on mount + when src changes: a cached 404 can leave the img
-  // complete with naturalWidth===0 without ever firing onError.
   useEffect(() => {
-    const img = ref.current;
-    if (img && img.complete && img.naturalWidth === 0) setErrored(true);
+    setAttempt(0);
+    setErrored(false);
   }, [src]);
   if (errored) return null;
+  const resolved = attempt === 0 ? src : `${src}${src.includes("?") ? "&" : "?"}r=${attempt}`;
+  const fail = () => {
+    if (attempt < 1) setAttempt(attempt + 1);
+    else setErrored(true);
+  };
   return (
     <img
-      ref={ref}
       className="rowthumb img-overlay"
-      src={src}
+      src={resolved}
       alt={alt ?? ""}
-      onError={() => setErrored(true)}
-      onLoad={(e) => {
-        if (e.currentTarget.naturalWidth === 0) setErrored(true);
-      }}
+      width={width}
+      height={height}
+      decoding="async"
+      onError={fail}
     />
   );
 }
@@ -2180,7 +2187,7 @@ function getViaUrls(
   });
 }
 
-/** One listing as surfaced on the Overview, with the product it rolled up to. */
+/** One listing as surfaced on Live Deals, with the product it rolled up to. */
 interface WatchListing {
   w: WatchView;
   productImage: string | null;
@@ -2608,16 +2615,21 @@ function CatalogMpn({ mpn, source }: { mpn: string | null; source: MpnSource | n
 type CatalogMode = "products" | "items";
 type CatalogSort = "model" | "name" | "maker" | "price-asc" | "price-desc" | "offers" | "retailers";
 
+
 /**
  * Catalog page. Two levels:
- *  - Products: the real-world item (e.g. "ASUS ROG Astral RTX 5090 OC"),
- *    grouping every retailer's catalog entry for it, with cross-retailer
- *    price / availability comparison.
- *  - Catalog items: the lowest level — one row per retailer product id
- *    (ASIN, Newegg item #, Best Buy SKU…). Identity only; prices live on
- *    the offers underneath.
+ *  - Products: retailer listings (Newegg / Amazon / …) that can share one
+ *    manufactured SKU, with cross-retailer price / availability.
+ *  - Catalog items: unique AIB manufacturer part numbers. No stock, no
+ *    retailer duplicates — just the official SKU identity.
  */
-function CatalogPage({ products }: { products: CatalogProduct[] }) {
+function CatalogPage({
+  products,
+  manufacturerItems,
+}: {
+  products: CatalogProduct[];
+  manufacturerItems: ManufacturerItem[];
+}) {
   const [mode, setMode] = useState<CatalogMode>("products");
   const [type, setType] = useState<"all" | CatalogType>("all");
   const [model, setModel] = useState("all");
@@ -2627,30 +2639,28 @@ function CatalogPage({ products }: { products: CatalogProduct[] }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string | null>(null);
 
-  const allItems = useMemo(() => products.flatMap((p) => p.items), [products]);
-  const productByKey = useMemo(() => new Map(products.map((p) => [p.key, p])), [products]);
-
+  const source = mode === "items" ? manufacturerItems : products;
   const types = useMemo(
-    () => CATALOG_TYPE_ORDER.filter((t) => products.some((p) => p.type === t)),
-    [products],
+    () => CATALOG_TYPE_ORDER.filter((t) => source.some((p) => p.type === t)),
+    [source],
   );
   const models = useMemo(
-    () => [...new Set(products.map((p) => p.model).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
-    [products],
+    () => [...new Set(source.map((p) => p.model).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+    [source],
   );
   const makers = useMemo(
-    () => [...new Set(products.map((p) => p.maker).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
-    [products],
+    () => [...new Set(source.map((p) => p.maker).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [source],
   );
   const retailers = useMemo(
-    () => [...new Set(allItems.map((i) => i.retailer))].sort(),
-    [allItems],
+    () => [...new Set(products.flatMap((p) => p.retailers))].sort(),
+    [products],
   );
 
   const needle = q.trim().toLowerCase();
   const words = needle.split(/\s+/).filter(Boolean);
   const matchesAll = (hay: string) => words.every((w) => hay.includes(w));
-  const itemMatches = (i: CatalogItem) => {
+  const listingMatches = (i: CatalogItem) => {
     if (retailer !== "all" && i.retailer !== retailer) return false;
     if (!needle) return true;
     const hay = [i.name, i.maker, i.model, i.id, i.mpn ?? "", ...i.offers.map((o) => o.listingId)].join(" ").toLowerCase();
@@ -2663,11 +2673,9 @@ function CatalogPage({ products }: { products: CatalogProduct[] }) {
       if (model !== "all" && p.model !== model) return false;
       if (maker !== "all" && p.maker !== maker) return false;
       if (retailer === "all" && !needle) return true;
-      // Retailer / search filters apply at the item level: a product shows
-      // when any of its catalog items match.
-      const hayP = [p.name, p.maker, p.model, ...p.mpns].join(" ").toLowerCase();
+      const hayP = [p.name, officialNameZh({ maker: p.maker, nameEn: p.name }), p.maker, p.model, ...p.mpns].join(" ").toLowerCase();
       if (retailer === "all" && matchesAll(hayP)) return true;
-      return p.items.some(itemMatches);
+      return p.items.some(listingMatches);
     });
     const price = (p: CatalogProduct) => (p.minUsd == null ? Infinity : p.minUsd);
     switch (sort) {
@@ -2690,56 +2698,49 @@ function CatalogPage({ products }: { products: CatalogProduct[] }) {
         rows.sort((a, b) => b.retailers.length - a.retailers.length || b.offers - a.offers || a.name.localeCompare(b.name));
         break;
       default:
-        break; // catalog order: model → type → maker → name
+        break;
     }
     return rows;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [products, type, model, maker, retailer, sort, needle]);
 
   const filteredItems = useMemo(() => {
-    const rows = allItems.filter((i) => {
+    const rows = manufacturerItems.filter((i) => {
       if (type !== "all" && i.type !== type) return false;
       if (model !== "all" && i.model !== model) return false;
       if (maker !== "all" && i.maker !== maker) return false;
-      return itemMatches(i);
+      if (!needle) return true;
+      const hay = [i.nameEn, officialNameZh({ maker: i.maker, nameEn: i.nameEn }), i.maker, i.model, i.mpn ?? ""].join(" ").toLowerCase();
+      return matchesAll(hay);
     });
     switch (sort) {
       case "name":
-        rows.sort((a, b) => a.name.localeCompare(b.name));
+        rows.sort((a, b) => a.nameEn.localeCompare(b.nameEn));
         break;
       case "maker":
-        rows.sort((a, b) => (a.maker || "~").localeCompare(b.maker || "~") || a.name.localeCompare(b.name));
+        rows.sort((a, b) => (a.maker || "~").localeCompare(b.maker || "~") || a.nameEn.localeCompare(b.nameEn));
         break;
-      case "offers":
-        rows.sort((a, b) => b.offers.length - a.offers.length || a.name.localeCompare(b.name));
-        break;
-      case "retailers":
-        rows.sort((a, b) => a.retailer.localeCompare(b.retailer) || a.name.localeCompare(b.name));
-        break;
-      case "price-asc":
-      case "price-desc":
       default:
-        rows.sort(
-          (a, b) =>
-            a.model.localeCompare(b.model, undefined, { numeric: true }) ||
-            a.type.localeCompare(b.type) ||
-            a.maker.localeCompare(b.maker) ||
-            a.name.localeCompare(b.name) ||
-            a.retailer.localeCompare(b.retailer),
-        );
         break;
     }
     return rows;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allItems, type, model, maker, retailer, sort, needle]);
+  }, [manufacturerItems, type, model, maker, sort, needle]);
 
   const stats = useMemo(() => {
-    const items = filteredProducts.flatMap((p) => p.items);
-    const offers = items.reduce((n, i) => n + i.offers.length, 0);
+    const listings = filteredProducts.flatMap((p) => p.items);
+    const offers = listings.reduce((n, i) => n + i.offers.length, 0);
     const inStock = filteredProducts.filter((p) => p.inStock > 0).length;
     const multi = filteredProducts.filter((p) => p.retailers.length > 1).length;
-    return { products: filteredProducts.length, items: items.length, offers, inStock, multi };
-  }, [filteredProducts]);
+    return {
+      products: filteredProducts.length,
+      items: filteredItems.length,
+      offers,
+      inStock,
+      multi,
+      official: manufacturerItems.filter((i) => i.official).length,
+    };
+  }, [filteredProducts, filteredItems, manufacturerItems]);
 
   return (
     <div className="catalog">
@@ -2753,17 +2754,25 @@ function CatalogPage({ products }: { products: CatalogProduct[] }) {
           <div className="l">Catalog items</div>
         </div>
         <div className="stat">
-          <div className="n">{stats.multi}</div>
-          <div className="l">Sold at 2+ retailers</div>
+          <div className="n">{stats.official}</div>
+          <div className="l">Official AIB SKUs</div>
         </div>
-        <div className="stat green">
-          <div className="n">{stats.inStock}</div>
-          <div className="l">In stock somewhere</div>
-        </div>
-        <div className="stat">
-          <div className="n">{stats.offers}</div>
-          <div className="l">Offers</div>
-        </div>
+        {mode === "products" && (
+          <>
+            <div className="stat">
+              <div className="n">{stats.multi}</div>
+              <div className="l">Sold at 2+ retailers</div>
+            </div>
+            <div className="stat green">
+              <div className="n">{stats.inStock}</div>
+              <div className="l">In stock somewhere</div>
+            </div>
+            <div className="stat">
+              <div className="n">{stats.offers}</div>
+              <div className="l">Offers</div>
+            </div>
+          </>
+        )}
       </div>
 
       <div className="filters">
@@ -2783,7 +2792,14 @@ function CatalogPage({ products }: { products: CatalogProduct[] }) {
               role="tab"
               aria-selected={mode === "items"}
               className={`seg-btn ${mode === "items" ? "active" : ""}`}
-              onClick={() => { setMode("items"); setOpen(null); }}
+              onClick={() => {
+                setMode("items");
+                setOpen(null);
+                setRetailer("all");
+                if (sort === "price-asc" || sort === "price-desc" || sort === "offers" || sort === "retailers") {
+                  setSort("model");
+                }
+              }}
             >
               Catalog items <span className="seg-n">{filteredItems.length}</span>
             </button>
@@ -2807,14 +2823,19 @@ function CatalogPage({ products }: { products: CatalogProduct[] }) {
             ariaLabel="Maker"
             value={maker}
             onValueChange={setMaker}
-            options={[{ value: "all", label: "All makers" }, ...makers.map((m) => ({ value: m, label: m }))]}
+            options={[
+              { value: "all", label: "All makers 全部品牌" },
+              ...makers.map((m) => ({ value: m, label: makerFilterLabel(m) })),
+            ]}
           />
-          <Dropdown
-            ariaLabel="Retailer"
-            value={retailer}
-            onValueChange={setRetailer}
-            options={[{ value: "all", label: "All retailers" }, ...retailers.map((r) => ({ value: r, label: RETAILER_NAMES[r] ?? r }))]}
-          />
+          {mode === "products" && (
+            <Dropdown
+              ariaLabel="Retailer"
+              value={retailer}
+              onValueChange={setRetailer}
+              options={[{ value: "all", label: "All retailers" }, ...retailers.map((r) => ({ value: r, label: RETAILER_NAMES[r] ?? r }))]}
+            />
+          )}
           <Dropdown
             ariaLabel="Sort"
             value={sort}
@@ -2834,15 +2855,13 @@ function CatalogPage({ products }: { products: CatalogProduct[] }) {
                     { value: "model", label: "Model" },
                     { value: "name", label: "Name: A–Z" },
                     { value: "maker", label: "Maker: A–Z" },
-                    { value: "retailers", label: "Retailer" },
-                    { value: "offers", label: "Most offers" },
                   ]
             }
           />
         </div>
         <input
           className="filter-search"
-          placeholder="Search name, part number, ASIN / SKU…"
+          placeholder={mode === "products" ? "Search name, part number, ASIN / SKU…" : "Search name or manufacturer part number…"}
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
@@ -2887,23 +2906,20 @@ function CatalogPage({ products }: { products: CatalogProduct[] }) {
           <table className="catalog-table">
             <thead>
               <tr>
-                <th className="cat-col-left">Retailer</th>
-                <th className="cat-col-left">Identifier</th>
                 <th className="cat-col-item">Catalog item</th>
                 <th className="cat-col-left">Maker</th>
                 <th className="cat-col-left">Model</th>
                 <th className="cat-col-left">Type</th>
                 <th className="cat-col-left">Part number</th>
-                <th className="cat-col-left">Product</th>
-                <th>Offers</th>
+                <th className="cat-col-left">Official</th>
+                <th className="cat-col-left">Sold by</th>
               </tr>
             </thead>
             <tbody>
               {filteredItems.map((i) => (
-                <CatalogItemRow
+                <ManufacturerItemRow
                   key={i.key}
                   item={i}
-                  product={productByKey.get(i.productKey)}
                   open={open === i.key}
                   onToggle={() => setOpen(open === i.key ? null : i.key)}
                 />
@@ -2916,12 +2932,74 @@ function CatalogPage({ products }: { products: CatalogProduct[] }) {
   );
 }
 
+function MakerCell({ maker }: { maker: string }) {
+  if (!maker) return <span className="muted">—</span>;
+  const zh = makerZh(maker);
+  return (
+    <div className="catalog-maker">
+      <div>{maker}</div>
+      {zh && zh.toUpperCase() !== maker.toUpperCase() && <div className="catalog-zh">{zh}</div>}
+    </div>
+  );
+}
+
 function CatalogThumb({ src }: { src: string | null }) {
   return (
     <span className="catalog-thumb">
       <span className="rowthumb ph" aria-hidden>▣</span>
-      {src && <ThumbImg src={`/api/img?u=${encodeURIComponent(src)}`} />}
+      {src && (
+        <ThumbImg
+          src={`/api/img?u=${encodeURIComponent(src)}`}
+          width={336}
+          height={264}
+        />
+      )}
     </span>
+  );
+}
+
+function productRetailerUrl(p: CatalogProduct, retailer: string): string | null {
+  const offers = p.items.flatMap((i) => i.offers).filter((o) => o.retailer === retailer && o.url);
+  if (offers.length === 0) return null;
+  const ranked = [...offers].sort((a, b) => {
+    if (a.inStock !== b.inStock) return a.inStock ? -1 : 1;
+    return (a.usd ?? Infinity) - (b.usd ?? Infinity);
+  });
+  return ranked[0]?.url || null;
+}
+
+function RetailerLinks({
+  retailers,
+  urlFor,
+  highlightRetailer,
+}: {
+  retailers: string[];
+  urlFor: (retailer: string) => string | null;
+  highlightRetailer?: string | null;
+}) {
+  return (
+    <div className="catalog-retailers">
+      {retailers.map((r) => {
+        const url = urlFor(r);
+        const cls = `badge ret-${r}${highlightRetailer && highlightRetailer !== r ? " dim" : ""}`;
+        const label = RETAILER_NAMES[r] ?? r;
+        return url ? (
+          <a
+            key={r}
+            className={cls}
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            title={`Open on ${label}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {label}
+          </a>
+        ) : (
+          <span key={r} className={cls}>{label}</span>
+        );
+      })}
+    </div>
   );
 }
 
@@ -2953,7 +3031,11 @@ function CatalogProductRow({
           <div className="catalog-item">
             <CatalogThumb src={p.imageUrl} />
             <div className="catalog-item-text">
-              <div className="catalog-name" title={p.name}>{p.name}</div>
+              <div className="catalog-name" title={p.name}>
+                {p.name}
+                {p.official && <span className="catalog-official" title="Listed on the brand's official site">官方</span>}
+              </div>
+              <div className="catalog-zh">{officialNameZh({ maker: p.maker, nameEn: p.name })}</div>
               <div className="catalog-sub">
                 <CatalogStockSummary inStock={p.inStock} offers={p.offers} />
                 {nonNew.length > 0 && (
@@ -2968,7 +3050,7 @@ function CatalogProductRow({
             </div>
           </div>
         </td>
-        <td className="cat-col-left">{p.maker || <span className="muted">—</span>}</td>
+        <td className="cat-col-left"><MakerCell maker={p.maker} /></td>
         <td className="cat-col-left"><span className="catalog-model">{p.model || "—"}</span></td>
         <td className="cat-col-left">
           <span className={`badge cat-${p.type}`}>{CATALOG_TYPE_LABELS[p.type]}</span>
@@ -2982,13 +3064,11 @@ function CatalogProductRow({
           {p.mpns.length > 1 && <span className="muted"> +{p.mpns.length - 1}</span>}
         </td>
         <td className="cat-col-left">
-          <div className="catalog-retailers">
-            {p.retailers.map((r) => (
-              <span key={r} className={`badge ret-${r} ${highlightRetailer && highlightRetailer !== r ? "dim" : ""}`}>
-                {RETAILER_NAMES[r] ?? r}
-              </span>
-            ))}
-          </div>
+          <RetailerLinks
+            retailers={p.retailers}
+            urlFor={(r) => productRetailerUrl(p, r)}
+            highlightRetailer={highlightRetailer}
+          />
         </td>
         <td>
           {p.offers}
@@ -3011,7 +3091,7 @@ function CatalogProductRow({
         <tr className="catalog-detail">
           <td colSpan={8}>
             <div className="catalog-detail-head">
-              <span className="catalog-detail-label">Catalog items · {p.items.length}</span>
+              <span className="catalog-detail-label">Retailer listings · {p.items.length}</span>
               <span className="muted">Tracked under {p.trackedProductName}</span>
             </div>
             <CatalogOffersTable items={p.items} bestUsd={p.minUsd} />
@@ -3088,65 +3168,74 @@ function CatalogOffersTable({ items, bestUsd }: { items: CatalogItem[]; bestUsd:
   );
 }
 
-function CatalogItemRow({
+function ManufacturerItemRow({
   item: i,
-  product,
   open,
   onToggle,
 }: {
-  item: CatalogItem;
-  product: CatalogProduct | undefined;
+  item: ManufacturerItem;
   open: boolean;
   onToggle: () => void;
 }) {
   return (
     <>
-      <tr className={`catalog-row ${open ? "open" : ""} ${i.inStock > 0 ? "" : "catalog-row-out"}`} onClick={onToggle}>
-        <td className="cat-col-left">
-          <span className={`badge ret-${i.retailer}`}>{RETAILER_NAMES[i.retailer] ?? i.retailer}</span>
-        </td>
-        <td className="cat-col-left catalog-pn">
-          <span className="catalog-id-kind">{CATALOG_ID_LABELS[i.idKind]}</span> {i.id}
-        </td>
+      <tr className={`catalog-row ${open ? "open" : ""}`} onClick={onToggle}>
         <td className="cat-col-item">
           <div className="catalog-item">
             <CatalogThumb src={i.imageUrl} />
             <div className="catalog-item-text">
-              <div className="catalog-name" title={i.name}>{i.name}</div>
-              <div className="catalog-sub">
-                <CatalogStockSummary inStock={i.inStock} offers={i.offers.length} />
+              <div className="catalog-name" title={i.nameEn}>
+                {i.nameEn}
+                {i.official && <span className="catalog-official" title="Listed on the brand's official site">官方</span>}
               </div>
+              <div className="catalog-zh">{officialNameZh({ maker: i.maker, nameEn: i.nameEn })}</div>
             </div>
           </div>
         </td>
-        <td className="cat-col-left">{i.maker || <span className="muted">—</span>}</td>
+        <td className="cat-col-left"><MakerCell maker={i.maker} /></td>
         <td className="cat-col-left"><span className="catalog-model">{i.model || "—"}</span></td>
         <td className="cat-col-left">
           <span className={`badge cat-${i.type}`}>{CATALOG_TYPE_LABELS[i.type]}</span>
         </td>
-        <td className="cat-col-left catalog-pn"><CatalogMpn mpn={i.mpn} source={i.mpnSource} /></td>
-        <td className="cat-col-left catalog-product-ref" title={product?.name}>
-          {product ? (
-            <>
-              {product.name}
-              {product.items.length > 1 && (
-                <span className="muted"> · {product.items.length} items</span>
-              )}
-            </>
-          ) : (
+        <td className="cat-col-left catalog-pn">
+          <CatalogMpn mpn={i.mpn} source={i.mpn ? "catalog" : null} />
+        </td>
+        <td className="cat-col-left">
+          <div className="catalog-official-links">
+            {i.urlEn && (
+              <a href={i.urlEn} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>EN</a>
+            )}
+            {i.urlZh && (
+              <a href={i.urlZh} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>中文</a>
+            )}
+            {!i.urlEn && !i.urlZh && <span className="muted">—</span>}
+          </div>
+        </td>
+        <td className="cat-col-left">
+          {i.soldBy.length === 0 ? (
             <span className="muted">—</span>
+          ) : (
+            <RetailerLinks retailers={i.soldBy} urlFor={(r) => i.soldByUrls[r] ?? null} />
           )}
         </td>
-        <td>{i.offers.length}</td>
       </tr>
-      {open && (
+      {open && i.linkedProducts.length > 0 && (
         <tr className="catalog-detail">
-          <td colSpan={9}>
+          <td colSpan={7}>
             <div className="catalog-detail-head">
-              <span className="catalog-detail-label">Offers · {i.offers.length}</span>
-              <span className="muted">Tracked under {i.trackedProductName}</span>
+              <span className="catalog-detail-label">Retailer products · {i.linkedProducts.length}</span>
+              <span className="muted">Same manufacturer part number</span>
             </div>
-            <CatalogOffersTable items={[i]} bestUsd={product?.minUsd ?? null} />
+            <ul className="catalog-linked-products">
+              {i.linkedProducts.map((p) => (
+                <li key={p.key}>
+                  <span className="catalog-name">{p.name}</span>
+                  {p.retailers.map((r) => (
+                    <span key={r} className={`badge ret-${r}`}>{RETAILER_NAMES[r] ?? r}</span>
+                  ))}
+                </li>
+              ))}
+            </ul>
           </td>
         </tr>
       )}

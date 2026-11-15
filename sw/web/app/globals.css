@@ -340,7 +340,7 @@
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--card);
+  background: var(--panel-solid);
   box-shadow: var(--shadow);
   flex-wrap: nowrap; /* keep dropdowns + search on one line */
 }
@@ -467,6 +467,21 @@
   color: var(--red);
   border-color: rgba(248, 113, 113, 0.4);
 }
+.chip.renewed-toggle {
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.chip.renewed-toggle.active {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+.stockwatch-root[data-theme="dark"] .chip.renewed-toggle.active {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(245, 158, 11, 0.45);
+}
 .filter-search {
   width: auto; /* override the global `input { width: 100% }` from the Add form */
   flex: 0 0 240px;
@@ -475,7 +490,7 @@
   padding: 8px 13px;
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: var(--card-2);
+  background: var(--panel-solid);
   color: var(--text);
   font: inherit;
   font-size: 13px;
@@ -498,19 +513,23 @@
   min-width: 132px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--card);
+  background-color: var(--panel-solid, #11141c);
   color: var(--text);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   outline: none;
+  opacity: 1;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease,
     background-color 0.16s ease;
 }
 .dd-trigger:hover {
   border-color: var(--accent);
-  background: var(--card-2);
+  background-color: var(--panel-solid, #11141c);
+  filter: brightness(1.06);
   transform: translateY(-1px);
   box-shadow: none;
 }
@@ -539,18 +558,36 @@
   color: var(--accent-2);
 }
 
-/* Popover panel. */
+/* Popover panel — solid fill (never inherit a translucent --card / body).
+   Colors are set on the element itself so a portal to document.body still
+   reads correctly via data-theme, not CSS-variable inheritance. */
 .dd-content {
   z-index: 1100;
   min-width: var(--radix-select-trigger-width);
   max-height: 320px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 12px;
-  background: var(--panel-solid);
-  box-shadow: var(--shadow);
+  background-color: #11141c;
+  color: #eef1f6;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   overflow: hidden;
-  /* Slide + fade in. */
+  opacity: 1;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   animation: dd-in 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dd-content[data-theme="light"],
+html[data-sw-theme="light"] .dd-content,
+.stockwatch-root[data-theme="light"] .dd-content {
+  background-color: #ffffff;
+  color: #1a1d27;
+  border-color: rgba(15, 18, 30, 0.18);
+  box-shadow: 0 12px 32px rgba(15, 18, 30, 0.14);
+}
+.stockwatch-root[data-theme="light"] .dd-trigger,
+html[data-sw-theme="light"] .dd-trigger {
+  background-color: #ffffff;
+  color: #1a1d27;
 }
 .dd-content[data-side="top"] {
   animation-name: dd-in-up;
@@ -573,11 +610,16 @@
   transition: background 0.12s ease, color 0.12s ease;
 }
 .dd-item[data-highlighted] {
-  background: var(--card-2);
-  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+}
+.dd-content[data-theme="light"] .dd-item[data-highlighted],
+html[data-sw-theme="light"] .dd-item[data-highlighted],
+.stockwatch-root[data-theme="light"] .dd-item[data-highlighted] {
+  background: rgba(15, 18, 30, 0.06);
 }
 .dd-item[data-state="checked"] {
-  color: var(--accent-2);
+  color: var(--accent-2, #c084fc);
 }
 .dd-indicator {
   display: grid;
@@ -784,7 +826,7 @@
 }
 .add form input,
 .add form select {
-  background: rgba(0, 0, 0, 0.25);
+  background-color: var(--panel-solid);
   border: 1px solid var(--border-strong);
   color: var(--text);
   border-radius: 10px;
@@ -792,7 +834,12 @@
   font-size: 13px;
   width: 100%;
   outline: none;
+  opacity: 1;
   transition: border-color 0.15s, box-shadow 0.15s;
+}
+.add form select option {
+  background-color: var(--panel-solid);
+  color: var(--text);
 }
 .add form input:focus,
 .add form select:focus {
@@ -2575,8 +2622,8 @@ a.wl-title:hover { text-decoration: underline; }
 }
 .catalog-table .cat-col-item {
   text-align: left;
-  min-width: 320px;
-  max-width: 460px;
+  min-width: 420px;
+  max-width: 560px;
   white-space: normal;
 }
 .catalog-row {
@@ -2593,29 +2640,31 @@ a.wl-title:hover { text-decoration: underline; }
 .catalog-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
 }
 .catalog-thumb {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 168px;
+  height: 132px;
   flex-shrink: 0;
 }
 .catalog-thumb .rowthumb {
   position: absolute;
   inset: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  object-fit: cover;
-  background: var(--panel-solid);
+  width: 168px;
+  height: 132px;
+  border-radius: 12px;
+  object-fit: contain;
+  object-position: center;
+  image-rendering: auto;
+  background: #fff;
   border: 1px solid var(--border);
 }
 .catalog-thumb .rowthumb.ph {
   display: grid;
   place-items: center;
   color: var(--muted-2);
-  font-size: 16px;
+  font-size: 22px;
 }
 .catalog-thumb .rowthumb.img-overlay {
   background: transparent;
@@ -2627,9 +2676,53 @@ a.wl-title:hover { text-decoration: underline; }
   font-weight: 600;
   line-height: 1.3;
   overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.catalog-zh {
+  margin-top: 1px;
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.catalog-maker {
+  line-height: 1.3;
+}
+.catalog-official {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  vertical-align: 1px;
+  color: #2563eb;
+  background: #dbeafe;
+}
+.catalog-official-links {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.catalog-official-links a {
+  color: #2563eb;
+}
+.catalog-linked-products {
+  margin: 0;
+  padding: 0 0 8px 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.catalog-linked-products li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .catalog-sub {
   display: flex;
@@ -2665,6 +2758,13 @@ a.wl-title:hover { text-decoration: underline; }
   align-items: center;
   flex-wrap: nowrap;
   gap: 4px;
+}
+.catalog-retailers a.badge {
+  text-decoration: none;
+}
+.catalog-retailers a.badge:hover {
+  text-decoration: underline;
+  filter: brightness(1.08);
 }
 .catalog-countries {
   font-size: 12px;

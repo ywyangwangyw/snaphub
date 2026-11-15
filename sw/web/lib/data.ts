@@ -3,7 +3,8 @@ import { eq, sql } from "drizzle-orm";
 import { getDb, products, watches, snapshots, pollerHeartbeat, pollMetrics } from "@stockwatch/db";
 
 import { listingCondition } from "./condition";
-import { buildCatalog, type CatalogProduct } from "./catalog";
+import { buildCatalog, buildManufacturerItems, isDesktopListing, type CatalogProduct, type ManufacturerItem } from "./catalog";
+import { catalogImageMap, loadPersistedCatalogItems, lookupCatalogImage, persistRetailerCatalogItems } from "./catalog-store";
 
 import {
   type ProductView,
@@ -65,19 +66,20 @@ export async function getUsdRates(): Promise<UsdRates> {
 }
 
 /** Load products + their latest snapshot per watch, plus poller heartbeat,
- *  and the derived catalog (retailer-id catalog items grouped into products). */
+ *  retailer products, and unique AIB manufacturer catalog items. */
 export async function loadData(): Promise<{
   products: ProductView[];
   poller: PollerStatus;
   stats: PollStats | null;
   rates: UsdRates;
   catalog: CatalogProduct[];
+  manufacturerItems: ManufacturerItem[];
 }> {
   const rates = await getUsdRates();
   if (getIsDemo()) {
     // Live mode: fetch REAL Newegg RTX 50-series first-party listings (cached).
     const { products, poller } = await fetchLiveProducts();
-    return { products, poller, stats: getPollStats(), rates, catalog: buildCatalog(products, rates) };
+    return attachCatalog(products, poller, getPollStats(), rates);
   }
   // Race the DB load against a timeout. Over a high-latency link to Neon
   // the read queries take ~5-10s through the HTTP driver (see neon-query.ts)
@@ -96,7 +98,7 @@ export async function loadData(): Promise<{
       ),
     ]);
     const { rawTitles, ...rest } = result;
-    return { ...rest, catalog: buildCatalog(rest.products, rates, rawTitles) };
+    return attachCatalog(rest.products, rest.poller, rest.stats, rates, rawTitles);
   } catch (err) {
     // The DB can be unreachable (Neon quota exceeded, cold-start drop) or
     // too slow (throttled). Fall back to live mode so the page ALWAYS
@@ -107,8 +109,43 @@ export async function loadData(): Promise<{
       err instanceof Error ? err.message : err,
     );
     const { products, poller } = await fetchLiveProducts();
-    return { products, poller, stats: getPollStats(), rates, catalog: buildCatalog(products, rates) };
+    return attachCatalog(products, poller, getPollStats(), rates);
   }
+}
+
+/** Stamp catalog photos onto listings that the retailer returned without
+ *  one, then persist any leftover retailer SKUs (mpn + image) so they stay
+ *  in the manufacturer catalog. */
+async function attachCatalog(
+  products: ProductView[],
+  poller: PollerStatus,
+  stats: PollStats | null,
+  rates: UsdRates,
+  rawTitles?: Map<string, string>,
+): Promise<{
+  products: ProductView[];
+  poller: PollerStatus;
+  stats: PollStats | null;
+  rates: UsdRates;
+  catalog: CatalogProduct[];
+  manufacturerItems: ManufacturerItem[];
+}> {
+  const stored = await loadPersistedCatalogItems();
+  const byMpn = catalogImageMap(stored);
+  for (const p of products) {
+    for (const w of p.watches) {
+      if (!w.mpn) continue;
+      const img = lookupCatalogImage(byMpn, w.mpn);
+      // Prefer the catalog photo even when the snapshot already has a URL.
+      // Newegg search often stores a guessed ProductImageOriginal `-01.png`
+      // that 404s; ThumbImg then hides and the row looks imageless.
+      if (img) w.imageUrl = img;
+    }
+  }
+  const catalog = buildCatalog(products, rates, rawTitles);
+  const manufacturerItems = buildManufacturerItems(catalog, stored);
+  void persistRetailerCatalogItems(manufacturerItems);
+  return { products, poller, stats, rates, catalog, manufacturerItems };
 }
 
 /** DB-backed load. Called by loadData when DATABASE_URL is set; any error
@@ -261,6 +298,24 @@ async function loadFromDb(rates: UsdRates): Promise<{
           continue;
         }
 
+        // Prebuilt desktops are out of the catalog for now — too many
+        // non-official system-builder brands mixed into GPU tracking.
+        if (
+          isDesktopListing({
+            category: snap.category,
+            title: snap.canonical_title ?? snap.title,
+            productMpn: p.mpn,
+            productName: p.name,
+          })
+        ) {
+          continue;
+        }
+
+        // Non-US storefronts are paused — hide stale UK/EU/CA listings.
+        if ((snap.country ?? w.country ?? "US").toUpperCase() !== "US") {
+          continue;
+        }
+
         const condition = listingCondition(snap);
 
         // Per-listing display id: <watchId>/<sku> — unique + stable so the
@@ -299,7 +354,7 @@ async function loadFromDb(rates: UsdRates): Promise<{
       imageUrl: p.image_url,
       watches: watchViews,
     };
-  });
+  }).filter((p) => p.watches.length > 0);
 
   const lastIso = beat[0]?.last_beat_at ?? null;
   const ageMs = lastIso ? Date.now() - new Date(lastIso).getTime() : Infinity;
