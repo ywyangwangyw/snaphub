@@ -76,6 +76,7 @@ const RETAILER_NAMES: Record<string, string> = {
   bestbuy: "Best Buy",
   microcenter: "Micro Center",
   walmart: "Walmart",
+  "walmart-business": "Walmart Business",
   bhphoto: "B&H Photo",
   staples: "Staples",
   cdw: "CDW",

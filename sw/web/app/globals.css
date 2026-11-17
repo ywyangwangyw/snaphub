@@ -403,6 +403,8 @@
 .ret-newegg { background: rgba(245, 124, 32, 0.16); color: #f57c20; border-color: rgba(245, 124, 32, 0.32); }
 .ret-amazon, .ret-amazon-business { background: rgba(255, 153, 0, 0.16); color: #cc7a00; border-color: rgba(255, 153, 0, 0.34); }
 .ret-bestbuy { background: rgba(37, 99, 235, 0.16); color: #2563eb; border-color: rgba(37, 99, 235, 0.32); }
+.ret-staples { background: rgba(204, 0, 0, 0.14); color: #cc0000; border-color: rgba(204, 0, 0, 0.3); }
+.ret-walmart, .ret-walmart-business { background: rgba(0, 113, 220, 0.16); color: #0071dc; border-color: rgba(0, 113, 220, 0.32); }
 .ret-msi { background: rgba(220, 38, 38, 0.16); color: #dc2626; border-color: rgba(220, 38, 38, 0.32); }
 .ret-ldlc { background: rgba(99, 102, 241, 0.16); color: #6366f1; border-color: rgba(99, 102, 241, 0.32); }
 .ret-microcenter { background: rgba(22, 163, 74, 0.16); color: #16a34a; border-color: rgba(22, 163, 74, 0.32); }
@@ -426,6 +428,8 @@
 .stockwatch-root[data-theme="dark"] .ret-ldlc { color: #a5b4fc; }
 .stockwatch-root[data-theme="dark"] .ret-msi { color: #f87171; }
 .stockwatch-root[data-theme="dark"] .ret-bestbuy { color: #60a5fa; }
+.stockwatch-root[data-theme="dark"] .ret-staples { color: #ff6b6b; }
+.stockwatch-root[data-theme="dark"] .ret-walmart, .stockwatch-root[data-theme="dark"] .ret-walmart-business { color: #5db1ff; }
 .stockwatch-root[data-theme="dark"] .ret-microcenter { color: #4ade80; }
 .stockwatch-root[data-theme="dark"] .badge.cat-renewed {
   background: rgba(245, 158, 11, 0.2);

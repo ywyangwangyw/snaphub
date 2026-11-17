@@ -282,6 +282,8 @@ async function loadFromDb(rates: UsdRates): Promise<{
             seller !== "MSI" &&
             seller !== "Best Buy" &&
             seller !== "LDLC" &&
+            seller !== "Staples" &&
+            seller !== "Walmart.com" &&
             seller !== "Newegg";
           const isMarketplaceItem =
             snap.retailer === "newegg" &&
