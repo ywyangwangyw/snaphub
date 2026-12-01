@@ -40,3 +40,4 @@ data/
 .local/
 .vercel
 .cursor/
+*.pyc
