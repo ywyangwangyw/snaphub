@@ -95,85 +95,74 @@ export function FlightUsers() {
   const capped = users?.filter((user) => user.quota !== null && user.searches >= user.quota).length ?? 0;
 
   return (
-    <section className="mx-auto mt-8 max-w-7xl px-6">
-      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-        <h2 className="text-sm font-medium text-white">Accounts</h2>
-        <p className="mt-1 text-xs text-white/40">
-          {users === null
-            ? "Loading accounts…"
-            : `${users.length} accounts · ${waiting} waiting · ${searches} searches · ${capped} at their quota`}
+    <section className="fl-panel">
+      <h2>Accounts</h2>
+      <p className="fl-meta">
+        {users === null
+          ? "Loading accounts…"
+          : `${users.length} accounts · ${waiting} waiting · ${searches} searches · ${capped} at their quota`}
+      </p>
+      {error && <p className="fl-error">{error}</p>}
+      {users && users.length === 0 && (
+        <p className="fl-meta" data-testid="users-empty">
+          No accounts yet.
         </p>
-        {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
-        {users && users.length === 0 && (
-          <p className="mt-3 text-sm text-white/40" data-testid="users-empty">
-            No accounts yet.
-          </p>
-        )}
-        <ul className="mt-3 divide-y divide-white/10">
-          {users?.map((user) => (
-            <li key={user.username} className="flex flex-wrap items-center justify-between gap-4 py-3" data-testid={`user-${user.username}`}>
-              <div>
-                <div className="text-sm font-medium text-white">{user.username}</div>
-                <div className="text-xs text-white/40">
-                  {when(user.createdAt)}
-                  {" · "}
-                  {user.searches} {user.searches === 1 ? "search" : "searches"}
-                  {user.quota === null ? " · unlimited" : ` · ${Math.max(0, user.quota - user.searches)} left of ${user.quota}`}
-                </div>
+      )}
+      <ul className="fl-list">
+        {users?.map((user) => (
+          <li key={user.username} className="fl-rowline" data-testid={`user-${user.username}`}>
+            <div>
+              <div className="fl-name">{user.username}</div>
+              <div className="fl-faint">
+                {when(user.createdAt)}
+                {" · "}
+                {user.searches} {user.searches === 1 ? "search" : "searches"}
+                {user.quota === null ? " · unlimited" : ` · ${Math.max(0, user.quota - user.searches)} left of ${user.quota}`}
               </div>
-              <form
-                className="flex items-center gap-2"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void saveQuota(user.username);
-                }}
-              >
-                <label className="text-xs text-white/40">
-                  Quota
-                  <input
-                    inputMode="numeric"
-                    aria-label={`Quota for ${user.username}`}
-                    value={quotas[user.username] ?? ""}
-                    placeholder="Unlimited"
-                    onChange={(event) => setQuotas((current) => ({ ...current, [user.username]: event.target.value }))}
-                    className="ml-2 w-24 rounded-full border border-white/15 bg-transparent px-3 py-1.5 text-xs text-white"
-                  />
-                </label>
+            </div>
+            <form
+              className="flex items-center gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void saveQuota(user.username);
+              }}
+            >
+              <label className="fl-quota">
+                Quota
+                <input
+                  inputMode="numeric"
+                  aria-label={`Quota for ${user.username}`}
+                  value={quotas[user.username] ?? ""}
+                  placeholder="Unlimited"
+                  onChange={(event) => setQuotas((current) => ({ ...current, [user.username]: event.target.value }))}
+                  className="fl-field"
+                />
+              </label>
+              <button type="submit" disabled={busy === user.username} className="fl-ghost">
+                Save
+              </button>
+            </form>
+            {user.approved ? (
+              <span className="fl-good">Approved</span>
+            ) : (
+              <div className="flex gap-2">
                 <button
-                  type="submit"
+                  type="button"
+                  data-testid={`approve-${user.username}`}
                   disabled={busy === user.username}
-                  className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-white/70 disabled:opacity-50"
+                  onClick={() => decide(user.username, "approve")}
+                  className="fl-solid"
                 >
-                  Save
+                  Approve
                 </button>
-              </form>
-              {user.approved ? (
-                <span className="text-xs font-medium text-emerald-300">Approved</span>
-              ) : (
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    data-testid={`approve-${user.username}`}
-                    disabled={busy === user.username}
-                    onClick={() => decide(user.username, "approve")}
-                    className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-black disabled:opacity-50"
-                  >
-                    Approve
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy === user.username}
-                    onClick={() => decide(user.username, "decline")}
-                    className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-white/70 disabled:opacity-50"
-                  >
-                    Decline
-                  </button>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      </div>
+                <button type="button" disabled={busy === user.username} onClick={() => decide(user.username, "decline")} className="fl-ghost">
+                  Decline
+                </button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { RegistrationNotice } from "@/components/RegistrationNotice";
+import { useSnapAppearance } from "@/components/useSnapAppearance";
+import type { SnapTheme } from "@/lib/appearance";
 
 const TOOLS = [
   { href: "/mobile", label: "Farm" },
@@ -19,6 +21,7 @@ export function AdminBar({
   tone = "default",
   labels,
   locale = "en",
+  appearanceFallback = "light",
 }: {
   title: string;
   extra?: ReactNode;
@@ -33,9 +36,11 @@ export function AdminBar({
     signingOut: string;
   };
   locale?: "en" | "zh";
+  appearanceFallback?: SnapTheme;
 }) {
   const pathname = usePathname();
   const [loggingOut, setLoggingOut] = useState(false);
+  const { theme, toggle } = useSnapAppearance(appearanceFallback);
   const tools = role === "user" ? TOOLS.filter((tool) => tool.href === "/flights") : TOOLS;
   const toolLabel = {
     "/mobile": labels?.farm ?? "Farm",
@@ -59,18 +64,18 @@ export function AdminBar({
       className={
         flights
           ? "fl-bar fixed inset-x-0 top-0 z-50 backdrop-blur-xl"
-          : "fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-black/80 backdrop-blur-xl"
+          : "snap-bar fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl"
       }
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
         <div className="flex items-center gap-4">
-          <Link href="/" className={flights ? "text-sm transition" : "text-sm text-white/40 transition hover:text-white/70"}>
+          <Link href="/" className="text-sm transition">
             {labels?.home ?? "← Home"}
           </Link>
-          <span className={flights ? "text-[var(--fl-dim)]" : "text-white/20"}>|</span>
+          <span className={flights ? "text-[var(--fl-dim)]" : "opacity-40"}>|</span>
           <nav className="flex items-center gap-1">
             {tools.map((tool) => {
-              const active = pathname === tool.href;
+              const active = tool.href === "/flights" ? pathname === "/flights" || pathname.startsWith("/flights/") : pathname === tool.href;
               return (
                 <Link
                   key={tool.href}
@@ -81,8 +86,8 @@ export function AdminBar({
                         ? "fl-bar-active"
                         : ""
                       : active
-                        ? "bg-white/10 text-white"
-                        : "text-white/50 hover:text-white"
+                        ? "snap-active"
+                        : ""
                   }`}
                 >
                   {toolLabel[tool.href]}
@@ -91,19 +96,24 @@ export function AdminBar({
             })}
           </nav>
           {title && !flights ? (
-            <span className="hidden text-sm font-semibold text-white sm:inline">{title}</span>
+            <span className="snap-title hidden text-sm font-semibold sm:inline">{title}</span>
           ) : null}
         </div>
         <div className="flex items-center gap-4">
           {role === "admin" ? <RegistrationNotice language={locale} /> : null}
           {extra}
+          {flights ? null : (
+            <button type="button" className="snap-signout rounded-full px-3 py-1 text-xs font-medium" data-testid="snap-theme" onClick={toggle}>
+              {theme === "dark" ? "Light" : "Dark"}
+            </button>
+          )}
           <button
             onClick={handleLogout}
             disabled={loggingOut}
             className={
               flights
                 ? "fl-signout rounded-full px-4 py-1.5 text-xs font-medium transition disabled:opacity-50"
-                : "rounded-full border border-white/10 px-4 py-1.5 text-xs font-medium text-white/70 transition hover:border-white/20 hover:text-white disabled:opacity-50"
+                : "snap-signout rounded-full px-4 py-1.5 text-xs font-medium transition disabled:opacity-50"
             }
           >
             {loggingOut ? (labels?.signingOut ?? "Signing out...") : (labels?.signOut ?? "Sign Out")}

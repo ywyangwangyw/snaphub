@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LayoutChrome } from "@/components/LayoutChrome";
+import { APPEARANCE_BOOT } from "@/lib/appearance";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,8 +18,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-black antialiased">
+    <html lang="en" suppressHydrationWarning>
+      <body className="min-h-screen bg-black antialiased" suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT }} />
         <LayoutChrome>{children}</LayoutChrome>
       </body>
     </html>

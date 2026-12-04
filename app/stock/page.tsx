@@ -1,6 +1,6 @@
 import { listAdapters } from "@stockwatch/adapters";
 
-import { AdminBar } from "@/components/AdminBar";
+import { StockShell } from "@/components/StockShell";
 import { Dashboard } from "@sw/app/dashboard";
 import { isDemo, loadData } from "@sw/lib/data";
 
@@ -17,20 +17,17 @@ export const metadata = {
 export default async function StockPage() {
   const { products, poller, stats, rates, catalog, manufacturerItems } = await loadData();
   return (
-    <div className="min-h-screen bg-black">
-      <AdminBar title="Stockwatch" />
-      <div className="stockwatch-root" data-theme="dark">
-        <Dashboard
-          items={products}
-          poller={poller}
-          retailers={listAdapters()}
-          isDemo={isDemo}
-          stats={stats}
-          rates={rates}
-          catalog={catalog}
-          manufacturerItems={manufacturerItems}
-        />
-      </div>
-    </div>
+    <StockShell>
+      <Dashboard
+        items={products}
+        poller={poller}
+        retailers={listAdapters()}
+        isDemo={isDemo}
+        stats={stats}
+        rates={rates}
+        catalog={catalog}
+        manufacturerItems={manufacturerItems}
+      />
+    </StockShell>
   );
 }

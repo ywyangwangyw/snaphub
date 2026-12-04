@@ -6,6 +6,60 @@
   --muted: #86868b;
   --surface: #1d1d1f;
   --accent: #2997ff;
+  --snap-canvas: #0b0c10;
+  --snap-ink: #f3efe6;
+  --snap-muted: #9e998f;
+  --snap-hair: rgba(243, 239, 230, 0.14);
+  --snap-bar: rgba(11, 12, 16, 0.82);
+  --snap-chip: rgba(243, 239, 230, 0.1);
+}
+
+html[data-appearance="light"] {
+  --snap-canvas: #f6f4f0;
+  --snap-ink: #25211b;
+  --snap-muted: #6b665c;
+  --snap-hair: rgba(0, 0, 0, 0.12);
+  --snap-bar: rgba(246, 244, 240, 0.9);
+  --snap-chip: rgba(0, 0, 0, 0.06);
+}
+
+.snap-bar {
+  border-color: var(--snap-hair);
+  background: var(--snap-bar);
+  color: var(--snap-muted);
+}
+
+.snap-bar a,
+.snap-bar button {
+  color: var(--snap-muted);
+}
+
+.snap-bar a:hover,
+.snap-bar button:hover {
+  color: var(--snap-ink);
+}
+
+.snap-bar a.snap-active {
+  background: var(--snap-chip);
+  color: var(--snap-ink);
+}
+
+.snap-title {
+  color: var(--snap-ink);
+}
+
+.snap-signout {
+  border: 1px solid var(--snap-hair);
+  color: var(--snap-muted);
+}
+
+.snap-signout:hover {
+  color: var(--snap-ink);
+}
+
+html[data-appearance="light"] [data-testid="registration-notice"] {
+  color: #8a5a10;
+  background: rgba(184, 120, 23, 0.16);
 }
 
 html {

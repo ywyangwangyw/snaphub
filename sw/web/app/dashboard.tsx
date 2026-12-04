@@ -11,6 +11,7 @@ import { isDesktopListing } from "@sw/lib/listing-kind";
 import { makerFilterLabel, makerZh, officialNameZh } from "@sw/lib/official-names";
 import { Dropdown } from "@sw/components/select";
 import { HistoryChart } from "./history-chart";
+import { useSnapAppearance } from "@/components/useSnapAppearance";
 
 /** Newegg search often stores a guessed ProductImageOriginal `-01.png`
  *  that 404s. Keep the catalog photo the server already attached. */
@@ -312,38 +313,13 @@ export function Dashboard({ items, poller, retailers, isDemo, stats, rates, cata
     return () => clearInterval(t);
   }, []);
 
-  // Color theme. Scoped to .stockwatch-root so the public SnapHub pages stay dark.
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  // Color theme. Shared with Farm and Flights through snapAppearance.
+  const { theme, toggle: toggleTheme } = useSnapAppearance("dark");
   useEffect(() => {
     const root = document.querySelector(".stockwatch-root") as HTMLElement | null;
-    const stored = (() => {
-      try {
-        return localStorage.getItem("sw-theme");
-      } catch {
-        return null;
-      }
-    })();
-    const t = (stored ?? root?.dataset.theme) as "dark" | "light" | undefined;
-    if (t === "light" || t === "dark") {
-      setTheme(t);
-      if (root) root.dataset.theme = t;
-      document.documentElement.dataset.swTheme = t;
-    }
-  }, []);
-  const toggleTheme = () => {
-    setTheme((prev) => {
-      const next = prev === "dark" ? "light" : "dark";
-      const root = document.querySelector(".stockwatch-root") as HTMLElement | null;
-      if (root) root.dataset.theme = next;
-      document.documentElement.dataset.swTheme = next;
-      try {
-        localStorage.setItem("sw-theme", next);
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  };
+    if (root) root.dataset.theme = theme;
+    document.documentElement.dataset.swTheme = theme;
+  }, [theme]);
 
   // Live updates over SSE. In demo mode the stream emits simulated snapshots;
   // with a real DB it streams NOTIFY-driven snapshots from the poller.

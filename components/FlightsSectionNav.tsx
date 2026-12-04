@@ -4,18 +4,23 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { FLIGHTS_LANG_EVENT, FLIGHTS_LANG_KEY } from "@/components/flights-lang";
 import { DEFAULT_FLIGHTS_LANG, flightsCopy, type FlightsLang } from "@/lib/flights-copy";
 
-const LANG_KEY = "flightsLanguage";
-
 /** Flights-only links. Farm and Stock stay on the top bar. */
-export function FlightsSectionNav({ variant = "flights" }: { variant?: "flights" | "dark" }) {
+export function FlightsSectionNav() {
   const pathname = usePathname();
   const [lang, setLang] = useState<FlightsLang>(DEFAULT_FLIGHTS_LANG);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem(LANG_KEY);
+    const saved = window.localStorage.getItem(FLIGHTS_LANG_KEY);
     if (saved === "zh" || saved === "en") setLang(saved);
+    function onLang(event: Event) {
+      const detail = (event as CustomEvent<FlightsLang>).detail;
+      if (detail === "zh" || detail === "en") setLang(detail);
+    }
+    window.addEventListener(FLIGHTS_LANG_EVENT, onLang);
+    return () => window.removeEventListener(FLIGHTS_LANG_EVENT, onLang);
   }, []);
 
   const copy = flightsCopy(lang);
@@ -31,20 +36,9 @@ export function FlightsSectionNav({ variant = "flights" }: { variant?: "flights"
   ];
 
   return (
-    <nav className={variant === "dark" ? "mx-auto flex max-w-7xl gap-2 px-6 pt-6" : "fl-section"} aria-label={copy.flights}>
+    <nav className="fl-section" aria-label={copy.flights}>
       {items.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          data-testid={item.testid}
-          className={
-            variant === "dark"
-              ? `rounded-full px-3 py-1 text-xs font-medium ${item.active ? "bg-white/10 text-white" : "text-white/50 hover:text-white"}`
-              : item.active
-                ? "is-active"
-                : ""
-          }
-        >
+        <Link key={item.href} href={item.href} data-testid={item.testid} className={item.active ? "is-active" : ""}>
           {item.label}
         </Link>
       ))}

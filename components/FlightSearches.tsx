@@ -73,9 +73,9 @@ export function FlightSearches() {
   const top = log?.routes[0];
 
   return (
-    <section className="mx-auto mt-8 max-w-7xl px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <label className="text-xs text-white/50">
+    <section>
+      <div className="fl-toolbar">
+        <label className="fl-quota">
           User
           <select
             aria-label="User"
@@ -86,7 +86,7 @@ export function FlightSearches() {
               setLog(null);
               setUser(event.target.value);
             }}
-            className="mt-1 block rounded-full border border-white/15 bg-black px-3 py-1.5 text-sm text-white"
+            className="fl-select"
           >
             <option value="">All users</option>
             {directory.map((row) => (
@@ -96,49 +96,49 @@ export function FlightSearches() {
             ))}
           </select>
         </label>
-        <p className="text-xs text-white/40">A row is saved when someone presses Search.</p>
+        <p className="fl-faint">A row is saved when someone presses Search.</p>
       </div>
-      {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
-      <div className="mt-4 grid gap-3 sm:grid-cols-4">
+      {error && <p className="fl-error">{error}</p>}
+      <div className="fl-stats">
         <Stat label="Searches" value={log ? String(log.total) : "—"} />
         <Stat label="People" value={log ? String(log.people) : "—"} />
         <Stat label="Average target" value={log ? money(log.averageTarget) : "—"} />
         <Stat label="Top route" value={top ? `${place(top.origin)} → ${place(top.destination)} · ${top.count}` : "—"} />
       </div>
-      <div className="mt-4 overflow-hidden rounded-2xl border border-white/10">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-white/[0.04] text-xs text-white/40">
+      <div className="fl-table-wrap">
+        <table className="fl-table">
+          <thead>
             <tr>
-              <th className="px-4 py-3 font-medium">When</th>
-              <th className="px-4 py-3 font-medium">User</th>
-              <th className="px-4 py-3 font-medium">Route</th>
-              <th className="px-4 py-3 font-medium">Party</th>
-              <th className="px-4 py-3 font-medium">Target</th>
+              <th>When</th>
+              <th>User</th>
+              <th>Route</th>
+              <th>Party</th>
+              <th>Target</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/10">
+          <tbody>
             {log?.queries.map((row) => (
               <tr key={row.id} data-testid={`search-${row.id}`}>
-                <td className="px-4 py-3 text-white/70">{when(row.createdAt)}</td>
-                <td className="px-4 py-3 text-white">{row.username}</td>
-                <td className="px-4 py-3 text-white">
+                <td className="fl-dim">{when(row.createdAt)}</td>
+                <td>{row.username}</td>
+                <td>
                   {place(row.origin)} → {place(row.destination)}
                 </td>
-                <td className="px-4 py-3 text-white/70">
+                <td className="fl-dim">
                   {row.adults} adult{row.adults === 1 ? "" : "s"}
                   {row.children > 0 ? ` · ${row.children} minor${row.children === 1 ? "" : "s"}` : ""}
                 </td>
-                <td className="px-4 py-3 text-white">{money(row.target)}</td>
+                <td>{money(row.target)}</td>
               </tr>
             ))}
           </tbody>
         </table>
         {log && log.queries.length === 0 && (
-          <p className="px-4 py-6 text-sm text-white/40" data-testid="searches-empty">
+          <p className="fl-meta" data-testid="searches-empty" style={{ padding: "16px" }}>
             No searches yet.
           </p>
         )}
-        {log === null && !error && <p className="px-4 py-6 text-sm text-white/40">Loading searches…</p>}
+        {log === null && !error && <p className="fl-meta" style={{ padding: "16px" }}>Loading searches…</p>}
       </div>
     </section>
   );
@@ -146,9 +146,9 @@ export function FlightSearches() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <article className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
-      <div className="text-xs text-white/40">{label}</div>
-      <div className="mt-1 text-lg font-semibold text-white">{value}</div>
+    <article className="fl-stat">
+      <span>{label}</span>
+      <strong>{value}</strong>
     </article>
   );
 }

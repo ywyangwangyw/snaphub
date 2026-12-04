@@ -65,46 +65,39 @@ export function FlightApprovals({ showEmpty = false }: { showEmpty?: boolean }) 
   if (!showEmpty && !error && (!users || users.length === 0)) return null;
 
   return (
-    <section className="mx-auto mt-8 max-w-7xl px-6">
-      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-        <h2 className="text-sm font-medium text-white">Waiting for approval</h2>
-        {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
-        {users === null && !error && <p className="mt-3 text-sm text-white/40">Loading registrations…</p>}
-        {users && users.length === 0 && (
-          <p className="mt-3 text-sm text-white/40" data-testid="approvals-empty">
-            No one is waiting.
-          </p>
-        )}
-        <ul className="mt-3 divide-y divide-white/10">
-          {users?.map((user) => (
-            <li key={user.username} className="flex items-center justify-between gap-4 py-3">
-              <div>
-                <div className="text-sm font-medium text-white">{user.username}</div>
-                <div className="text-xs text-white/40">{when(user.createdAt)}</div>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  data-testid={`approve-${user.username}`}
-                  disabled={busy === user.username}
-                  onClick={() => decide(user.username, "approve")}
-                  className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-black disabled:opacity-50"
-                >
-                  Approve
-                </button>
-                <button
-                  type="button"
-                  disabled={busy === user.username}
-                  onClick={() => decide(user.username, "decline")}
-                  className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-white/70 disabled:opacity-50"
-                >
-                  Decline
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <section className="fl-panel">
+      <h2>Waiting for approval</h2>
+      {error && <p className="fl-error">{error}</p>}
+      {users === null && !error && <p className="fl-meta">Loading registrations…</p>}
+      {users && users.length === 0 && (
+        <p className="fl-meta" data-testid="approvals-empty">
+          No one is waiting.
+        </p>
+      )}
+      <ul className="fl-list">
+        {users?.map((user) => (
+          <li key={user.username} className="fl-rowline">
+            <div>
+              <div className="fl-name">{user.username}</div>
+              <div className="fl-faint">{when(user.createdAt)}</div>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                data-testid={`approve-${user.username}`}
+                disabled={busy === user.username}
+                onClick={() => decide(user.username, "approve")}
+                className="fl-solid"
+              >
+                Approve
+              </button>
+              <button type="button" disabled={busy === user.username} onClick={() => decide(user.username, "decline")} className="fl-ghost">
+                Decline
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
