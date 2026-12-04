@@ -108,7 +108,7 @@ export function FlightUsers() {
           No accounts yet.
         </p>
       )}
-      <ul className="fl-list">
+      <ul className="fl-accounts">
         {users?.map((user) => (
           <li key={user.username} className="fl-rowline" data-testid={`user-${user.username}`}>
             <div>

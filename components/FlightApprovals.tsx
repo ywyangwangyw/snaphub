@@ -74,7 +74,7 @@ export function FlightApprovals({ showEmpty = false }: { showEmpty?: boolean }) 
           No one is waiting.
         </p>
       )}
-      <ul className="fl-list">
+      <ul className="fl-accounts">
         {users?.map((user) => (
           <li key={user.username} className="fl-rowline">
             <div>

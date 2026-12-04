@@ -21,7 +21,8 @@ WITH bounds AS MATERIALIZED (
     COALESCE($2::text, '') AS destination,
     $3::double precision AS target,
     GREATEST($4::int, 1) AS adults,
-    GREATEST($5::int, 0) AS children
+    GREATEST($5::int, 0) AS children,
+    COALESCE($6::text, '') AS airline
 ),
 base AS MATERIALIZED (
   SELECT f.origin, f.destination, f.airline, f.flight, f.cabin,
@@ -37,6 +38,11 @@ base AS MATERIALIZED (
     AND f.amex_url LIKE '%/book/flights/review%'
     AND f.amex_url LIKE '%bookToken=%'
     AND (f.airline ILIKE '%united%' OR f.airline ILIKE '%delta%')
+    AND (
+      b.airline = ''
+      OR (b.airline = 'UA' AND f.airline ILIKE '%united%')
+      OR (b.airline = 'DL' AND f.airline ILIKE '%delta%')
+    )
     AND (b.origin = '' OR f.origin = b.origin)
     AND (b.destination = '' OR f.destination = b.destination)
 ),
@@ -162,12 +168,20 @@ export function money(amount: number): string {
   }).format(amount);
 }
 
+export function fareAirline(value: unknown): "" | "UA" | "DL" {
+  const text = String(value ?? "").trim().toUpperCase();
+  if (text === "UA" || text === "UNITED") return "UA";
+  if (text === "DL" || text === "DELTA") return "DL";
+  return "";
+}
+
 export function parseFareQuery(input: {
   origin?: unknown;
   destination?: unknown;
   adults?: unknown;
   children?: unknown;
   target?: unknown;
+  airline?: unknown;
 }) {
   const adults = Math.max(1, Math.min(9, Math.trunc(num(input.adults) ?? 1)));
   const children = Math.max(0, Math.min(8, Math.trunc(num(input.children) ?? 0)));
@@ -179,6 +193,7 @@ export function parseFareQuery(input: {
     adults,
     children,
     target,
+    airline: fareAirline(input.airline),
   };
 }
 
@@ -221,6 +236,7 @@ export async function searchFares(input: {
   adults?: unknown;
   children?: unknown;
   target?: unknown;
+  airline?: unknown;
   live?: boolean;
 }): Promise<FareSearch> {
   const query = parseFareQuery(input);
@@ -231,6 +247,7 @@ export async function searchFares(input: {
     query.target,
     query.adults,
     query.children,
+    query.airline,
   ])) as Array<{ doc?: unknown }>;
   const doc = asObject(rows[0]?.doc);
   if (!doc) throw new Error("Fare database returned no snapshot.");

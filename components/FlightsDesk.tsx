@@ -77,6 +77,7 @@ export function FlightsDesk({ lang, role }: { lang: FlightsLang; role: "admin" |
   const [adults, setAdults] = useState(DEFAULTS.adults);
   const [children, setChildren] = useState(DEFAULTS.children);
   const [target, setTarget] = useState(DEFAULTS.target);
+  const [airline, setAirline] = useState<"" | "UA" | "DL">("");
   const [data, setData] = useState<FareSearch | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -91,6 +92,7 @@ export function FlightsDesk({ lang, role }: { lang: FlightsLang; role: "admin" |
       adults,
       children,
       target,
+      airline,
     });
     if (live) params.set("live", "1");
     const res = await fetch(`/api/flights?${params.toString()}`, { cache: "no-store" });
@@ -114,9 +116,10 @@ export function FlightsDesk({ lang, role }: { lang: FlightsLang; role: "admin" |
     return () => {
       cancelled = true;
     };
-    // The first paint reads the saved library. Search is the only path that can start a live query.
+    // The first paint reads the saved library. Changing the airline filter reads it again.
+    // Search is the only path that can start a live query.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [airline]);
 
   useEffect(() => {
     if (!data?.requestId || !data.liveStarted) return;
@@ -222,6 +225,19 @@ export function FlightsDesk({ lang, role }: { lang: FlightsLang; role: "admin" |
         <section className="fl-panel fl-list" aria-label={copy.closestMatches}>
           <div className="fl-list-head">
             <span className="fl-rail-label">{copy.closestMatches}</span>
+            <div className="fl-airlines" role="group" aria-label={copy.airlines}>
+              <button type="button" aria-pressed={airline === ""} data-testid="flights-airline-all" onClick={() => setAirline("")}>
+                {copy.bothAirlines}
+              </button>
+              <button type="button" aria-pressed={airline === "UA"} data-testid="flights-airline-ua" onClick={() => setAirline("UA")}>
+                <AirlineMark code="UA" />
+                {copy.united}
+              </button>
+              <button type="button" aria-pressed={airline === "DL"} data-testid="flights-airline-dl" onClick={() => setAirline("DL")}>
+                <AirlineMark code="DL" />
+                {copy.delta}
+              </button>
+            </div>
             {data && (role === "admin" || data.liveStarted || !data.matched) && (
               <span className={`fl-chip ${data.liveStarted ? "fl-chip-blue" : data.matched ? "fl-chip-green" : "fl-chip-amber"}`}>
                 {data.liveStarted ? copy.live : data.matched ? copy.singapore : copy.noMatchChip}
@@ -229,7 +245,11 @@ export function FlightsDesk({ lang, role }: { lang: FlightsLang; role: "admin" |
             )}
           </div>
           {loading && <p className="fl-empty">{copy.readingFares}</p>}
-          {!loading && data && data.matches.length === 0 && <p className="fl-empty">{copy.emptyRoute}</p>}
+          {!loading && data && data.matches.length === 0 && (
+            <p className="fl-empty">
+              {airline === "UA" ? copy.emptyUnited : airline === "DL" ? copy.emptyDelta : copy.emptyRoute}
+            </p>
+          )}
           <div className="fl-rows">
             {visible.map((row, index) => (
               <FareRow

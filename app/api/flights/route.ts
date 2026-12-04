@@ -21,6 +21,7 @@ export async function GET(req: NextRequest) {
       adults: q.get("adults"),
       children: q.get("children"),
       target: q.get("target"),
+      airline: q.get("airline"),
     });
     if (live && username && session?.role === "user") {
       const taken = await takeFlightSearch({ username, ...query });
