@@ -1,0 +1,518 @@
+.flights-app {
+  --fl-canvas: #0b0c10;
+  --fl-surface: #181b22;
+  --fl-card: #13161c;
+  --fl-well: rgba(0, 0, 0, 0.34);
+  --fl-ink: #f3efe6;
+  --fl-muted: #9e998f;
+  --fl-dim: #6f6b63;
+  --fl-hair: rgba(243, 239, 230, 0.11);
+  --fl-hair-strong: rgba(243, 239, 230, 0.22);
+  --fl-green: #6fd19b;
+  --fl-blue: #84b4ee;
+  --fl-amber: #e2b46d;
+  --fl-coral: #d97878;
+  min-height: 100vh;
+  background: var(--fl-canvas);
+  color: var(--fl-ink);
+  color-scheme: dark;
+}
+
+.flights-app[data-flights-theme="light"] {
+  --fl-canvas: #f6f4f0;
+  --fl-surface: #fefcf9;
+  --fl-card: #ffffff;
+  --fl-well: rgba(0, 0, 0, 0.06);
+  --fl-ink: #25211b;
+  --fl-muted: #6b665c;
+  --fl-dim: #8f887d;
+  --fl-hair: rgba(0, 0, 0, 0.12);
+  --fl-hair-strong: rgba(0, 0, 0, 0.18);
+  --fl-green: #128559;
+  --fl-blue: #2966b3;
+  --fl-amber: #b87817;
+  --fl-coral: #bd4040;
+  color-scheme: light;
+}
+
+.flights-app[data-flights-theme="light"] [data-testid="registration-notice"] {
+  color: var(--fl-amber);
+  background: color-mix(in srgb, var(--fl-amber) 16%, transparent);
+}
+
+.flights-glow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 0 0,
+    color-mix(in srgb, var(--fl-blue) 12%, transparent),
+    transparent 420px
+  );
+}
+
+.flights-main {
+  position: relative;
+  margin: 0 auto;
+  max-width: 1440px;
+  padding: 18px 22px 28px;
+}
+
+.fl-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fl-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.fl-logos {
+  display: flex;
+  gap: 3px;
+}
+
+.fl-logos .fl-logo {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+.fl-chip {
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.fl-chip-blue {
+  color: var(--fl-blue);
+  background: color-mix(in srgb, var(--fl-blue) 14%, transparent);
+}
+
+.fl-chip-green {
+  color: var(--fl-green);
+  background: color-mix(in srgb, var(--fl-green) 16%, transparent);
+}
+
+.fl-chip-amber {
+  color: var(--fl-amber);
+  background: color-mix(in srgb, var(--fl-amber) 16%, transparent);
+}
+
+.fl-sub {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--fl-muted);
+}
+
+.fl-kpis {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+@media (min-width: 800px) {
+  .fl-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.fl-kpi {
+  border: 1px solid var(--fl-hair);
+  border-radius: 13px;
+  background: var(--fl-card);
+  padding: 13px;
+}
+
+.fl-kpi-label {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+}
+
+.fl-kpi-value {
+  margin-top: 4px;
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.fl-kpi-sub {
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: 10.5px;
+  color: var(--fl-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fl-workspace {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+@media (min-width: 980px) {
+  .fl-workspace {
+    grid-template-columns: minmax(0, 1fr) 290px;
+    align-items: start;
+  }
+}
+
+.fl-panel {
+  border: 1px solid var(--fl-hair);
+  border-radius: 14px;
+  background: var(--fl-card);
+}
+
+.fl-list {
+  min-height: 280px;
+  padding: 14px;
+}
+
+.fl-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.fl-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  border-radius: 9px;
+  background: var(--fl-well);
+  padding: 8px 9px;
+}
+
+.fl-id {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+
+.fl-row-best {
+  background: color-mix(in srgb, var(--fl-green) 8%, transparent);
+  box-shadow: inset 0 0 0 0.8px color-mix(in srgb, var(--fl-green) 30%, transparent);
+}
+
+.fl-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  object-fit: cover;
+  box-shadow: inset 0 0 0 0.6px color-mix(in srgb, var(--fl-ink) 16%, transparent);
+}
+
+.fl-logo-fallback {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--fl-ink) 10%, transparent);
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fl-airline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.fl-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 10.5px;
+}
+
+.fl-route b {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-weight: 600;
+}
+
+.fl-plane {
+  color: var(--fl-dim);
+  font-size: 9px;
+}
+
+.fl-when {
+  flex: 0 1 150px;
+}
+
+.fl-meta {
+  flex: 1 1 120px;
+  min-width: 90px;
+}
+
+.fl-when-day {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.fl-mono {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  color: var(--fl-muted);
+}
+
+.fl-stops {
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.fl-price {
+  margin-left: auto;
+  text-align: right;
+}
+
+.fl-price-amt {
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.fl-price-diff {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 9px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fl-review {
+  color: var(--fl-blue);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.fl-review:hover {
+  text-decoration: underline;
+}
+
+.fl-empty {
+  padding: 28px 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--fl-muted);
+}
+
+.fl-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 15px;
+}
+
+.fl-rail-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--fl-muted);
+}
+
+.fl-pair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fl-field {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  border: 1px solid var(--fl-hair);
+  border-radius: 999px;
+  background: var(--fl-well);
+  padding: 0 10px;
+}
+
+.fl-field span,
+.fl-step-label {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--fl-dim);
+}
+
+.fl-field select,
+.fl-target input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--fl-ink);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+}
+
+.fl-steps {
+  display: flex;
+  gap: 6px;
+}
+
+.fl-step {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  border: 1px solid var(--fl-hair);
+  border-radius: 999px;
+  background: var(--fl-well);
+  padding: 0 4px;
+}
+
+.fl-step button {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fl-ink) 8%, transparent);
+  color: var(--fl-ink);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.fl-step button:disabled {
+  background: color-mix(in srgb, var(--fl-ink) 3%, transparent);
+  color: var(--fl-dim);
+}
+
+.fl-step strong {
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fl-step-mid {
+  display: grid;
+  justify-items: center;
+  min-width: 42px;
+}
+
+.fl-target {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--fl-amber) 35%, transparent);
+  border-radius: 999px;
+  background: var(--fl-well);
+  padding: 0 12px;
+}
+
+.fl-target b {
+  color: var(--fl-amber);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+
+.fl-search {
+  display: flex;
+  height: 32px;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fl-green);
+  color: var(--fl-canvas);
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fl-search:disabled {
+  background: var(--fl-dim);
+}
+
+.fl-note {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.fl-help {
+  border-top: 1px solid var(--fl-hair);
+  padding-top: 10px;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--fl-muted);
+}
+
+.fl-theme {
+  height: 26px;
+  border: 1px solid var(--fl-hair);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fl-ink) 5%, transparent);
+  padding: 0 10px;
+  color: var(--fl-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.fl-theme:hover {
+  color: var(--fl-ink);
+  border-color: var(--fl-hair-strong);
+}
+
+.fl-bar {
+  border-bottom: 1px solid var(--fl-hair);
+  background: color-mix(in srgb, var(--fl-surface) 72%, transparent);
+}
+
+.fl-bar a,
+.fl-bar button {
+  color: var(--fl-muted);
+}
+
+.fl-bar a:hover,
+.fl-bar button:hover {
+  color: var(--fl-ink);
+}
+
+.fl-bar a.fl-bar-active {
+  background: color-mix(in srgb, var(--fl-ink) 12%, transparent);
+  color: var(--fl-ink);
+}
+
+.fl-signout {
+  border: 1px solid var(--fl-hair);
+  color: var(--fl-muted);
+}
+
+.fl-signout:hover {
+  border-color: var(--fl-hair-strong);
+  color: var(--fl-ink);
+}
