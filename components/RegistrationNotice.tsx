@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
+import { REGISTRATIONS_CHANGED, registrationNoticeLabel } from "@/lib/registration-notice";
+
 type PendingUser = { username: string };
 
 export function RegistrationNotice() {
@@ -10,25 +12,29 @@ export function RegistrationNotice() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/flights/registrations", { cache: "no-store" })
-      .then(async (res) => {
+    async function load() {
+      try {
+        const res = await fetch("/api/flights/registrations", { cache: "no-store" });
         if (!res.ok) return;
         const body = (await res.json()) as { users?: PendingUser[] };
         if (!cancelled) setUsers(body.users ?? []);
-      })
-      .catch(() => {
-        /* The search page still works if the notice cannot load. */
-      });
+      } catch {
+        /* The admin bar still works if the notice cannot load. */
+      }
+    }
+    void load();
+    const onChange = () => {
+      void load();
+    };
+    window.addEventListener(REGISTRATIONS_CHANGED, onChange);
     return () => {
       cancelled = true;
+      window.removeEventListener(REGISTRATIONS_CHANGED, onChange);
     };
   }, []);
 
-  if (users.length === 0) return null;
-  const label =
-    users.length === 1
-      ? `${users[0].username} is waiting for approval`
-      : `${users.length} registrations are waiting for approval`;
+  const label = registrationNoticeLabel(users.map((user) => user.username));
+  if (!label) return null;
 
   return (
     <Link

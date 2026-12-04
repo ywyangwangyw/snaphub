@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { notifyRegistrationsChanged } from "@/lib/registration-notice";
+
 type PendingUser = { username: string; createdAt: string };
 
 function when(iso: string): string {
@@ -27,6 +29,7 @@ export function FlightApprovals({ showEmpty = false }: { showEmpty?: boolean }) 
     const body = (await res.json()) as { users?: PendingUser[]; error?: string };
     if (!res.ok) throw new Error(body.error || "Could not load registrations.");
     setUsers(body.users ?? []);
+    notifyRegistrationsChanged();
   }
 
   useEffect(() => {
@@ -67,6 +70,11 @@ export function FlightApprovals({ showEmpty = false }: { showEmpty?: boolean }) 
         <h2 className="text-sm font-medium text-white">Waiting for approval</h2>
         {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
         {users === null && !error && <p className="mt-3 text-sm text-white/40">Loading registrations…</p>}
+        {users && users.length === 0 && (
+          <p className="mt-3 text-sm text-white/40" data-testid="approvals-empty">
+            No one is waiting.
+          </p>
+        )}
         <ul className="mt-3 divide-y divide-white/10">
           {users?.map((user) => (
             <li key={user.username} className="flex items-center justify-between gap-4 py-3">
