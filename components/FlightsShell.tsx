@@ -56,6 +56,8 @@ export function FlightsShell({ role }: { role: "admin" | "user" }) {
           stock: copy.stock,
           signOut: copy.signOut,
           signingOut: copy.signingOut,
+          users: copy.users,
+          searches: copy.searches,
         }}
         extra={
           <div className="flex items-center gap-2">

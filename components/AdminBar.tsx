@@ -24,7 +24,16 @@ export function AdminBar({
   extra?: ReactNode;
   role?: "admin" | "user";
   tone?: "default" | "flights";
-  labels?: { home: string; flights: string; farm: string; stock: string; signOut: string; signingOut: string };
+  labels?: {
+    home: string;
+    flights: string;
+    farm: string;
+    stock: string;
+    signOut: string;
+    signingOut: string;
+    users?: string;
+    searches?: string;
+  };
   locale?: "en" | "zh";
 }) {
   const pathname = usePathname();
@@ -83,6 +92,40 @@ export function AdminBar({
               );
             })}
           </nav>
+          {role === "admin" && pathname.startsWith("/flights") ? (
+            <nav className="flex items-center gap-1">
+              <Link
+                href="/flights/users"
+                data-testid="flights-users"
+                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                  flights
+                    ? pathname.startsWith("/flights/users")
+                      ? "fl-bar-active"
+                      : ""
+                    : pathname.startsWith("/flights/users")
+                      ? "bg-white/10 text-white"
+                      : "text-white/50 hover:text-white"
+                }`}
+              >
+                {labels?.users ?? "Users"}
+              </Link>
+              <Link
+                href="/flights/searches"
+                data-testid="flights-searches"
+                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                  flights
+                    ? pathname.startsWith("/flights/searches")
+                      ? "fl-bar-active"
+                      : ""
+                    : pathname.startsWith("/flights/searches")
+                      ? "bg-white/10 text-white"
+                      : "text-white/50 hover:text-white"
+                }`}
+              >
+                {labels?.searches ?? "Searches"}
+              </Link>
+            </nav>
+          ) : null}
           {title && !flights ? (
             <span className="hidden text-sm font-semibold text-white sm:inline">{title}</span>
           ) : null}

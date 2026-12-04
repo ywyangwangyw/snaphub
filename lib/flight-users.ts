@@ -76,6 +76,8 @@ export type FlightLogin =
 
 export type PendingUser = { username: string; createdAt: string };
 
+export type FlightAccount = { username: string; createdAt: string; approved: boolean };
+
 /** Check a username and password against the fare database "user" table. */
 export async function findFlightUser(username: string, password: string): Promise<FlightLogin> {
   const name = username.trim();
@@ -110,6 +112,28 @@ export async function registerFlightUser(username: string, password: string): Pr
     if (code === "23505" || /duplicate|unique/i.test(message)) return "taken";
     throw err;
   }
+}
+
+function approvedFlag(value: unknown): boolean {
+  return !(value === false || value === "f" || value === 0 || value === "false");
+}
+
+export async function listFlightUsers(): Promise<FlightAccount[]> {
+  await ensureUserTable();
+  const rows = (await faresSql().query(`
+    SELECT username,
+           to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at,
+           approved
+    FROM "user"
+    ORDER BY approved ASC, created_at DESC
+  `)) as Array<{ username?: unknown; created_at?: unknown; approved?: unknown }>;
+  return rows
+    .map((row) => ({
+      username: typeof row.username === "string" ? row.username : "",
+      createdAt: typeof row.created_at === "string" ? row.created_at : "",
+      approved: approvedFlag(row.approved),
+    }))
+    .filter((row) => row.username);
 }
 
 export async function listPendingUsers(): Promise<PendingUser[]> {

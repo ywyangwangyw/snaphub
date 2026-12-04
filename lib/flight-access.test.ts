@@ -29,13 +29,21 @@ test("an approved account can search and cannot manage registrations", () => {
   assert.equal(gate("user", "/api/flights/live").kind, "next");
   assert.deepEqual(gate("user", "/flights/pending"), { kind: "redirect", pathname: "/flights" });
   assert.deepEqual(gate("user", "/flights/approvals"), { kind: "redirect", pathname: "/flights" });
+  assert.deepEqual(gate("user", "/flights/users"), { kind: "redirect", pathname: "/flights" });
+  assert.deepEqual(gate("user", "/flights/searches"), { kind: "redirect", pathname: "/flights" });
   assert.equal(gate("user", "/api/flights/registrations").kind, "unauthorized");
+  assert.equal(gate("user", "/api/flights/users").kind, "unauthorized");
+  assert.equal(gate("user", "/api/flights/searches").kind, "unauthorized");
   assert.deepEqual(gate("user", "/stock"), { kind: "redirect", pathname: "/flights" });
 });
 
 test("an admin can open the approval queue", () => {
   assert.equal(gate("admin", "/flights/approvals").kind, "next");
+  assert.equal(gate("admin", "/flights/users").kind, "next");
+  assert.equal(gate("admin", "/flights/searches").kind, "next");
   assert.equal(gate("admin", "/api/flights/registrations").kind, "next");
+  assert.equal(gate("admin", "/api/flights/users").kind, "next");
+  assert.equal(gate("admin", "/api/flights/searches").kind, "next");
   assert.equal(gate("admin", "/stock").kind, "next");
   assert.equal(gate("admin", "/mobile").kind, "next");
 });
