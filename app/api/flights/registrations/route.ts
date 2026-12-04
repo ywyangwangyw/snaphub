@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 import { parseSession } from "@/lib/admin";
+import { authLog } from "@/lib/flight-auth-log";
 import { decideRegistration, listPendingUsers } from "@/lib/flight-users";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,7 @@ export async function POST(req: NextRequest) {
   }
   try {
     const ok = await decideRegistration(username, approve);
+    authLog(approve ? "approve" : "decline", { username, ok });
     if (!ok) return NextResponse.json({ error: "That registration is no longer waiting." }, { status: 404 });
     return NextResponse.json({ ok: true });
   } catch {

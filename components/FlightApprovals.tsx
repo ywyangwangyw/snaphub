@@ -17,7 +17,7 @@ function when(iso: string): string {
   }).format(date);
 }
 
-export function FlightApprovals() {
+export function FlightApprovals({ showEmpty = false }: { showEmpty?: boolean }) {
   const [users, setUsers] = useState<PendingUser[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -59,7 +59,7 @@ export function FlightApprovals() {
     }
   }
 
-  if (!error && (!users || users.length === 0)) return null;
+  if (!showEmpty && !error && (!users || users.length === 0)) return null;
 
   return (
     <section className="mx-auto mt-8 max-w-7xl px-6">
@@ -77,6 +77,7 @@ export function FlightApprovals() {
               <div className="flex gap-2">
                 <button
                   type="button"
+                  data-testid={`approve-${user.username}`}
                   disabled={busy === user.username}
                   onClick={() => decide(user.username, "approve")}
                   className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-black disabled:opacity-50"

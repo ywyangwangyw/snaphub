@@ -147,7 +147,7 @@ export function FlightsDesk() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-white">Corporate Flights</h1>
+        <h1 data-testid="flights-search" className="text-2xl font-semibold tracking-tight text-white">Corporate Flights</h1>
         <p className="mt-1 text-sm text-white/50">
           United and Delta one-way fares already saved. Search checks the library first.
           {data ? ` ${data.fares.toLocaleString("en-US")} fares · last seen ${when(data.lastSeen)}.` : ""}
@@ -178,6 +178,7 @@ export function FlightsDesk() {
         <div className="flex items-end">
           <button
             type="submit"
+            data-testid="flights-search-submit"
             disabled={searching}
             className="w-full rounded-xl bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-white/90 disabled:opacity-50"
           >

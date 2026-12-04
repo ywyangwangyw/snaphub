@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { adminCookieOptions, ADMIN_COOKIE, makeUserToken } from "@/lib/admin";
+import { adminCookieOptions, ADMIN_COOKIE, makePendingToken, makeUserToken } from "@/lib/admin";
+import { authLog } from "@/lib/flight-auth-log";
 import { findFlightUser } from "@/lib/flight-users";
 
 export const dynamic = "force-dynamic";
@@ -27,8 +28,11 @@ export async function POST(req: NextRequest) {
 
   try {
     const found = await findFlightUser(username, password);
+    authLog("login", { username, result: found.status });
     if (found.status === "pending") {
-      return NextResponse.json({ error: "An admin still needs to approve this account." }, { status: 403 });
+      const res = NextResponse.json({ ok: true, role: "pending" });
+      res.cookies.set(ADMIN_COOKIE, makePendingToken(found.username, secret), adminCookieOptions(req.nextUrl.hostname));
+      return res;
     }
     if (found.status !== "ok") {
       return NextResponse.json({ error: "Invalid username or password." }, { status: 401 });

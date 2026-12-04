@@ -1,8 +1,8 @@
 import { cookies } from "next/headers";
 
 import { AdminBar } from "@/components/AdminBar";
-import { FlightApprovals } from "@/components/FlightApprovals";
 import { FlightsDesk } from "@/components/FlightsDesk";
+import { RegistrationNotice } from "@/components/RegistrationNotice";
 import { parseSession } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
@@ -18,8 +18,8 @@ export default async function FlightsPage() {
   const session = parseSession(token, process.env.SESSION_SECRET || "");
   return (
     <div className="min-h-screen bg-black pt-14">
-      <AdminBar title="Flights" role={session?.role ?? "user"} />
-      {session?.role === "admin" ? <FlightApprovals /> : null}
+      <AdminBar title="Flights" role={session?.role === "admin" ? "admin" : "user"} />
+      {session?.role === "admin" ? <RegistrationNotice /> : null}
       <FlightsDesk />
     </div>
   );

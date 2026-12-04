@@ -6,6 +6,12 @@ import { join } from "path";
 
 const USERNAME = /^[A-Za-z0-9._@+-]{1,64}$/;
 
+export function registrationInput(username: string, password: string): "ok" | "invalid" {
+  const name = username.trim();
+  if (!USERNAME.test(name) || password.length < 8) return "invalid";
+  return "ok";
+}
+
 let sql: ReturnType<typeof neon> | null = null;
 let ready: Promise<void> | null = null;
 
@@ -63,7 +69,10 @@ function samePassword(stored: string, given: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-export type FlightLogin = { status: "ok"; username: string } | { status: "pending" } | { status: "invalid" };
+export type FlightLogin =
+  | { status: "ok"; username: string }
+  | { status: "pending"; username: string }
+  | { status: "invalid" };
 
 export type PendingUser = { username: string; createdAt: string };
 
@@ -81,13 +90,13 @@ export async function findFlightUser(username: string, password: string): Promis
   const storedPassword = typeof row?.password === "string" ? row.password : "";
   if (!storedName || !samePassword(storedPassword, password)) return { status: "invalid" };
   const approved = row?.approved;
-  if (approved === false || approved === "f" || approved === 0) return { status: "pending" };
+  if (approved === false || approved === "f" || approved === 0) return { status: "pending", username: storedName };
   return { status: "ok", username: storedName };
 }
 
 export async function registerFlightUser(username: string, password: string): Promise<"ok" | "taken" | "invalid"> {
   const name = username.trim();
-  if (!USERNAME.test(name) || password.length < 8) return "invalid";
+  if (registrationInput(name, password) === "invalid") return "invalid";
   await ensureUserTable();
   try {
     await faresSql().query(

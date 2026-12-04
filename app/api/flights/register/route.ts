@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { authLog } from "@/lib/flight-auth-log";
 import { registerFlightUser } from "@/lib/flight-users";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export async function POST(req: NextRequest) {
   const password = typeof body.password === "string" ? body.password : "";
   try {
     const result = await registerFlightUser(username, password);
+    authLog("register", { username, result });
     if (result === "taken") {
       return NextResponse.json({ error: "That username is already registered." }, { status: 409 });
     }

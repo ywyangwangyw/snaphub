@@ -30,10 +30,11 @@ function LoginForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json()) as { ok?: boolean; role?: string; error?: string };
       if (res.ok && data.ok) {
-        if (dest.startsWith("http")) window.location.href = dest;
-        else router.push(dest);
+        const next = data.role === "pending" ? "/flights/pending" : dest;
+        if (next.startsWith("http")) window.location.href = next;
+        else router.push(next);
       } else {
         setError(data.error || "Sign-in failed");
         setLoading(false);
