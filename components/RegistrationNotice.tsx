@@ -7,7 +7,7 @@ import { REGISTRATIONS_CHANGED, registrationNoticeLabel } from "@/lib/registrati
 
 type PendingUser = { username: string };
 
-export function RegistrationNotice() {
+export function RegistrationNotice({ language = "en" }: { language?: "en" | "zh" }) {
   const [users, setUsers] = useState<PendingUser[]>([]);
 
   useEffect(() => {
@@ -33,7 +33,10 @@ export function RegistrationNotice() {
     };
   }, []);
 
-  const label = registrationNoticeLabel(users.map((user) => user.username));
+  const label = registrationNoticeLabel(
+    users.map((user) => user.username),
+    language,
+  );
   if (!label) return null;
 
   return (

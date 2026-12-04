@@ -1,0 +1,209 @@
+import type { FareSearch } from "./flight-types";
+
+export type FlightsLang = "zh" | "en";
+
+export const DEFAULT_FLIGHTS_LANG: FlightsLang = "zh";
+export const DEFAULT_FLIGHTS_THEME = "light" as const;
+
+const EN = {
+  home: "← Home",
+  flights: "Flights",
+  farm: "Farm",
+  stock: "Stock",
+  signOut: "Sign Out",
+  signingOut: "Signing out...",
+  light: "Light",
+  dark: "Dark",
+  title: "Corporate Flights",
+  brand: "AMEX TRAVEL",
+  savedLead: "United and Delta one-way fares already saved.",
+  faresSeen: (count: string, when: string) => `${count} fares · last seen ${when}.`,
+  closestFare: "CLOSEST FARE",
+  target: "TARGET",
+  faresCollected: "FARES COLLECTED",
+  reading: "Reading saved fares",
+  readingLibrary: "Reading the library",
+  inBand: (party: string, count: number) => `${party} · ${count} in ±$100`,
+  singaporeLine: (searches: number, when: string) => `Singapore · ${searches} searches · last seen ${when}`,
+  closestMatches: "CLOSEST MATCHES",
+  live: "LIVE AMEX",
+  singapore: "SINGAPORE",
+  noMatchChip: "NO FRESH MATCH",
+  readingFares: "Reading saved fares…",
+  emptyRoute: "No United or Delta review fares for this route.",
+  savedFares: "SAVED FARES",
+  from: "FROM",
+  to: "TO",
+  any: "Any",
+  adults: "ADULTS",
+  minors: "MINORS",
+  search: "Search",
+  searching: "Searching…",
+  searchFailed: "Fare search failed.",
+  help: "Search checks saved fares in Singapore first. A fare within $100 of the target finishes the search. If none matches, a live Amex search starts on the Mac mini and takes up to about 2 minutes.",
+  best: "BEST",
+  review: "Review",
+  nonstop: "Nonstop",
+  fare: "fare",
+  fewer: (label: string) => `Fewer ${label.toLowerCase()}`,
+  more: (label: string) => `More ${label.toLowerCase()}`,
+};
+
+const ZH = {
+  home: "← 首页",
+  flights: "机票",
+  farm: "农场",
+  stock: "行情",
+  signOut: "退出",
+  signingOut: "正在退出…",
+  light: "浅色",
+  dark: "深色",
+  title: "商务机票",
+  brand: "美国运通旅游",
+  savedLead: "已保存的美联航与达美单程票价。",
+  faresSeen: (count: string, when: string) => `${count} 条票价 · 最近看到 ${when}。`,
+  closestFare: "最近票价",
+  target: "目标",
+  faresCollected: "已收集票价",
+  reading: "正在读取已保存票价",
+  readingLibrary: "正在读取票价库",
+  inBand: (party: string, count: number) => `${party} · ${count} 条在 ±$100 内`,
+  singaporeLine: (searches: number, when: string) => `新加坡 · ${searches} 次搜索 · 最近看到 ${when}`,
+  closestMatches: "最接近的票价",
+  live: "实时 AMEX",
+  singapore: "新加坡",
+  noMatchChip: "没有新匹配",
+  readingFares: "正在读取已保存票价…",
+  emptyRoute: "这条航线没有美联航或达美的可查看票价。",
+  savedFares: "已保存票价",
+  from: "出发",
+  to: "到达",
+  any: "任意",
+  adults: "成人",
+  minors: "儿童",
+  search: "搜索",
+  searching: "搜索中…",
+  searchFailed: "票价搜索失败。",
+  help: "搜索会先查看新加坡里已保存的票价。目标上下 100 美元以内有票就结束。如果没有，Mac mini 会开始一次实时 Amex 搜索，大约需要 2 分钟。",
+  best: "最低",
+  review: "查看",
+  nonstop: "直飞",
+  fare: "票价",
+  fewer: (label: string) => `减少${label}`,
+  more: (label: string) => `增加${label}`,
+};
+
+export type FlightsCopy = typeof EN;
+
+export function flightsCopy(lang: FlightsLang): FlightsCopy {
+  return lang === "zh" ? ZH : EN;
+}
+
+export function airportCity(label: string, zh: string, lang: FlightsLang): string {
+  return lang === "zh" ? zh : label;
+}
+
+export function airlineName(name: string, lang: FlightsLang): string {
+  if (lang === "en") return name;
+  const n = name.toLowerCase();
+  if (n.includes("united")) return "美联航";
+  if (n.includes("delta")) return "达美航空";
+  return name;
+}
+
+/** Replace an airline word inside a schedule string without dropping the clock time. */
+export function localizeSchedule(text: string, lang: FlightsLang): string {
+  if (lang === "en" || !text) return text;
+  return text.replace(/united/gi, "美联航").replace(/delta/gi, "达美");
+}
+
+const CABINS: Array<[string, string]> = [
+  ["DELTA PREMIUM SELECT EXTRA", "达美超经舱·加长"],
+  ["DELTA PREMIUM SELECT", "达美超经舱"],
+  ["DELTA ONE CLASSIC", "达美壹等舱·经典"],
+  ["DELTA ONE", "达美壹等舱"],
+  ["BUSINESS FULLY REFUNDABLE", "商务舱·全额可退"],
+  ["BASE BUSINESS", "基础商务舱"],
+  ["PREMIUM SELECT", "超经舱"],
+  ["MAIN CABIN", "经济舱"],
+  ["COMFORT+", "舒适+"],
+  ["BUSINESS", "商务舱"],
+  ["FIRST", "头等舱"],
+];
+
+export function cabinLabel(cabin: string, lang: FlightsLang): string {
+  if (lang === "en" || !cabin) return cabin;
+  const upper = cabin.toUpperCase();
+  for (const [needle, label] of CABINS) {
+    if (upper.includes(needle)) return label;
+  }
+  return cabin;
+}
+
+export function partyLine(adults: number, children: number, lang: FlightsLang): string {
+  if (lang === "zh") {
+    const adult = `${adults} 位成人`;
+    return children > 0 ? `${adult} · ${children} 位儿童` : adult;
+  }
+  const adult = `${adults} adult${adults === 1 ? "" : "s"}`;
+  return children > 0 ? `${adult} · ${children} minor${children === 1 ? "" : "s"}` : adult;
+}
+
+export function stopsLabel(stops: number, via: string, lang: FlightsLang): string {
+  if (stops <= 0) return flightsCopy(lang).nonstop;
+  if (lang === "zh") return `${stops} 次中转${via ? ` · ${via}` : ""}`;
+  return `${stops} stop${stops === 1 ? "" : "s"}${via ? ` · ${via}` : ""}`;
+}
+
+export function durationLabel(minutes: number | null, lang: FlightsLang): string {
+  if (!minutes || minutes <= 0) return "—";
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (lang === "zh") return rest > 0 ? `${hours}小时${rest}分` : `${hours}小时`;
+  return rest > 0 ? `${hours}h ${rest}m` : `${hours}h`;
+}
+
+function money(amount: number): string {
+  const whole = Math.abs(amount) >= 1000;
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: whole ? 0 : 2,
+  }).format(amount);
+}
+
+export function fareNote(
+  lang: FlightsLang,
+  data: Pick<FareSearch, "matched" | "inBand" | "target" | "relaxed" | "adults" | "children" | "considered" | "liveState">,
+  finished = false,
+): string {
+  const price = money(data.target);
+  const party = partyLine(data.adults, data.children, lang);
+  if (lang === "zh") {
+    if (finished && !data.matched) return `实时搜索已结束。仍然没有落在 ${price} 上下 100 美元内的已保存票价。`;
+    let note = data.matched
+      ? `在 ${price} 上下 100 美元内找到 ${data.inBand} 条已保存票价。`
+      : `没有落在 ${price} 上下 100 美元内的已保存票价。`;
+    if (finished && data.matched) note = `实时搜索已结束。${note}`;
+    if (data.relaxed) note += `没有保存${party}的票价，所以下面是其他人数的结果。`;
+    if (!data.matched && data.liveState === "started") note += "正在开始实时 Amex 搜索，大约需要 2 分钟。";
+    else if (!data.matched && data.liveState === "unconfigured")
+      note += "实时 Amex 搜索在 Mac mini 上运行，大约需要 2 分钟。搜索结束后刷新此页。";
+    else if (!data.matched && data.liveState === "unavailable") note += "无法从此网站启动实时搜索。";
+    else if (!data.matched) note += `这条航线有 ${data.considered.toLocaleString("en-US")} 条已保存票价。`;
+    return note;
+  }
+  if (finished && !data.matched) return `Live search finished. Still no saved fare within $100 of ${price}.`;
+  let note = data.matched
+    ? `Found ${data.inBand} saved fare${data.inBand === 1 ? "" : "s"} within $100 of ${price}.`
+    : `No saved fare within $100 of ${price}.`;
+  if (finished && data.matched) note = `Live search finished. ${note}`;
+  if (data.relaxed) note += ` None were saved for ${party}, so these are other party sizes.`;
+  if (!data.matched && data.liveState === "started") note += " Starting a live Amex search. Up to about 2 minutes.";
+  else if (!data.matched && data.liveState === "unconfigured")
+    note += " A live Amex search runs on the Mac mini and takes up to about 2 minutes. Refresh this page after it finishes.";
+  else if (!data.matched && data.liveState === "unavailable") note += " The live search could not be started from this website.";
+  else if (!data.matched) note += ` ${data.considered.toLocaleString("en-US")} saved fare${data.considered === 1 ? "" : "s"} on this route.`;
+  return note;
+}

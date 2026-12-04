@@ -17,15 +17,24 @@ export function AdminBar({
   extra,
   role = "admin",
   tone = "default",
+  labels,
+  locale = "en",
 }: {
   title: string;
   extra?: ReactNode;
   role?: "admin" | "user";
   tone?: "default" | "flights";
+  labels?: { home: string; flights: string; farm: string; stock: string; signOut: string; signingOut: string };
+  locale?: "en" | "zh";
 }) {
   const pathname = usePathname();
   const [loggingOut, setLoggingOut] = useState(false);
   const tools = role === "user" ? TOOLS.filter((tool) => tool.href === "/flights") : TOOLS;
+  const toolLabel = {
+    "/mobile": labels?.farm ?? "Farm",
+    "/stock": labels?.stock ?? "Stock",
+    "/flights": labels?.flights ?? "Flights",
+  } as const;
   const flights = tone === "flights";
 
   async function handleLogout() {
@@ -49,7 +58,7 @@ export function AdminBar({
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
         <div className="flex items-center gap-4">
           <Link href="/" className={flights ? "text-sm transition" : "text-sm text-white/40 transition hover:text-white/70"}>
-            ← Home
+            {labels?.home ?? "← Home"}
           </Link>
           <span className={flights ? "text-[var(--fl-dim)]" : "text-white/20"}>|</span>
           <nav className="flex items-center gap-1">
@@ -69,7 +78,7 @@ export function AdminBar({
                         : "text-white/50 hover:text-white"
                   }`}
                 >
-                  {tool.label}
+                  {toolLabel[tool.href]}
                 </Link>
               );
             })}
@@ -79,7 +88,7 @@ export function AdminBar({
           ) : null}
         </div>
         <div className="flex items-center gap-4">
-          {role === "admin" ? <RegistrationNotice /> : null}
+          {role === "admin" ? <RegistrationNotice language={locale} /> : null}
           {extra}
           <button
             onClick={handleLogout}
@@ -90,7 +99,7 @@ export function AdminBar({
                 : "rounded-full border border-white/10 px-4 py-1.5 text-xs font-medium text-white/70 transition hover:border-white/20 hover:text-white disabled:opacity-50"
             }
           >
-            {loggingOut ? "Signing out..." : "Sign Out"}
+            {loggingOut ? (labels?.signingOut ?? "Signing out...") : (labels?.signOut ?? "Sign Out")}
           </button>
         </div>
       </div>

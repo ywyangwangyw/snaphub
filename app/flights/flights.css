@@ -471,6 +471,32 @@
   color: var(--fl-muted);
 }
 
+.fl-lang {
+  display: flex;
+  height: 26px;
+  overflow: hidden;
+  border: 1px solid var(--fl-hair);
+  border-radius: 999px;
+}
+
+.fl-lang button {
+  padding: 0 9px;
+  background: transparent;
+  color: var(--fl-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.fl-lang button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--fl-ink) 12%, transparent);
+  color: var(--fl-ink);
+}
+
+.flights-app[lang="zh-CN"] .fl-kpi-label,
+.flights-app[lang="zh-CN"] .fl-rail-label {
+  letter-spacing: 0.04em;
+}
+
 .fl-theme {
   height: 26px;
   border: 1px solid var(--fl-hair);

@@ -35,5 +35,6 @@ export type FareSearch = {
   matched: boolean;
   note: string;
   liveStarted: boolean;
+  liveState: "started" | "unconfigured" | "unavailable" | null;
   requestId: string | null;
 };

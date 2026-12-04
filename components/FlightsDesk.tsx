@@ -4,6 +4,18 @@ import { useEffect, useState, type FormEvent } from "react";
 
 import { FLIGHT_AIRPORTS, flightAirportInfo } from "@/lib/flight-airports";
 import { airlineCode, airlineLogo, flagEmoji } from "@/lib/flight-brand";
+import {
+  airlineName,
+  airportCity,
+  cabinLabel,
+  durationLabel,
+  fareNote,
+  localizeSchedule,
+  flightsCopy,
+  partyLine,
+  stopsLabel,
+  type FlightsLang,
+} from "@/lib/flights-copy";
 import type { FareMatch, FareSearch } from "@/lib/flight-types";
 
 const DEFAULTS = {
@@ -28,11 +40,15 @@ function signed(amount: number): string {
   return `${amount >= 0 ? "+" : "−"}${money(Math.abs(amount))}`;
 }
 
-function when(iso: string | null): string {
+function dateLocale(lang: FlightsLang): string {
+  return lang === "zh" ? "zh-CN" : "en-US";
+}
+
+function when(iso: string | null, lang: FlightsLang): string {
   if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(dateLocale(lang), {
     month: "short",
     day: "numeric",
     hour: "numeric",
@@ -42,17 +58,11 @@ function when(iso: string | null): string {
   }).format(date);
 }
 
-function stops(row: FareMatch): string {
-  if (row.stops <= 0) return "Nonstop";
-  const via = row.stopAirports ? ` · ${row.stopAirports}` : "";
-  return `${row.stops} stop${row.stops === 1 ? "" : "s"}${via}`;
-}
-
-function shortDay(iso: string): string {
+function shortDay(iso: string, lang: FlightsLang): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   if (!match) return iso;
   const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(dateLocale(lang), {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -60,14 +70,7 @@ function shortDay(iso: string): string {
   }).format(date);
 }
 
-function duration(minutes: number | null): string {
-  if (!minutes || minutes <= 0) return "—";
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest > 0 ? `${hours}h ${rest}m` : `${hours}h`;
-}
-
-export function FlightsDesk() {
+export function FlightsDesk({ lang }: { lang: FlightsLang }) {
   const [origin, setOrigin] = useState(DEFAULTS.origin);
   const [destination, setDestination] = useState(DEFAULTS.destination);
   const [adults, setAdults] = useState(DEFAULTS.adults);
@@ -77,6 +80,8 @@ export function FlightsDesk() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
+  const [liveFinished, setLiveFinished] = useState(false);
+  const copy = flightsCopy(lang);
 
   async function load(live: boolean) {
     const params = new URLSearchParams({
@@ -126,14 +131,8 @@ export function FlightsDesk() {
         window.clearInterval(timer);
         const fresh = await load(false);
         if (!cancelled) {
-          setData({
-            ...fresh,
-            note: fresh.matched
-              ? `Live search finished. ${fresh.note}`
-              : `Live search finished. Still no saved fare within $100 of ${money(fresh.target)}.`,
-            liveStarted: false,
-            requestId: null,
-          });
+          setLiveFinished(true);
+          setData({ ...fresh, liveStarted: false, liveState: null, requestId: null });
         }
       } catch {
         /* The next tick retries. */
@@ -150,6 +149,7 @@ export function FlightsDesk() {
     event.preventDefault();
     setSearching(true);
     setError("");
+    setLiveFinished(false);
     try {
       setData(await load(true));
     } catch (err) {
@@ -162,113 +162,107 @@ export function FlightsDesk() {
   const best = data?.matches[0];
   const adultCount = Number(adults) || 1;
   const minorCount = Number(children) || 0;
-  const partyLine = `${adultCount} adult${adultCount === 1 ? "" : "s"}${
-    minorCount > 0 ? ` · ${minorCount} minor${minorCount === 1 ? "" : "s"}` : ""
-  }`;
+  const party = partyLine(adultCount, minorCount, lang);
+  const shownError = error === "Fare search failed." ? copy.searchFailed : error;
 
   return (
     <div className="flights-main">
       <header>
         <div className="fl-kicker">
           <h1 data-testid="flights-search" className="fl-title">
-            Corporate Flights
+            {copy.title}
           </h1>
           <span className="fl-logos" aria-hidden="true">
             <AirlineMark code="UA" />
             <AirlineMark code="DL" />
           </span>
-          <span className="fl-chip fl-chip-blue">AMEX TRAVEL</span>
+          <span className="fl-chip fl-chip-blue">{copy.brand}</span>
         </div>
         <p className="fl-sub">
-          United and Delta one-way fares already saved.
-          {data ? ` ${data.fares.toLocaleString("en-US")} fares · last seen ${when(data.lastSeen)}.` : ""}
+          {copy.savedLead}
+          {data ? ` ${copy.faresSeen(data.fares.toLocaleString("en-US"), when(data.lastSeen, lang))}` : ""}
         </p>
       </header>
 
-      <section className="fl-kpis" aria-label="Fare summary">
+      <section className="fl-kpis" aria-label={copy.closestFare}>
         <Kpi
-          label="CLOSEST FARE"
+          label={copy.closestFare}
           value={best ? money(best.totalFare) : "—"}
           sub={
             best
-              ? `${best.airline} · ${best.cabin || "fare"} · ${best.origin}→${best.destination} · ${shortDay(best.departDate)}`
-              : "Reading saved fares"
+              ? `${airlineName(best.airline, lang)} · ${best.cabin ? cabinLabel(best.cabin, lang) : copy.fare} · ${best.origin}→${best.destination} · ${shortDay(best.departDate, lang)}`
+              : copy.reading
           }
           accent="var(--fl-green)"
         />
         <Kpi
-          label="TARGET"
+          label={copy.target}
           value={money(Number(target) || 0)}
-          sub={`${partyLine} · ${data?.inBand ?? 0} in ±$100`}
+          sub={copy.inBand(party, data?.inBand ?? 0)}
           accent="var(--fl-amber)"
         />
         <Kpi
-          label="FARES COLLECTED"
+          label={copy.faresCollected}
           value={data ? data.fares.toLocaleString("en-US") : "—"}
-          sub={data ? `Singapore · ${data.searches} searches · last seen ${when(data.lastSeen)}` : "Reading the library"}
+          sub={data ? copy.singaporeLine(data.searches, when(data.lastSeen, lang)) : copy.readingLibrary}
           accent="var(--fl-blue)"
         />
       </section>
 
       <div className="fl-workspace">
-        <section className="fl-panel fl-list" aria-label="Closest matches">
+        <section className="fl-panel fl-list" aria-label={copy.closestMatches}>
           <div className="fl-list-head">
-            <span className="fl-rail-label">CLOSEST MATCHES</span>
+            <span className="fl-rail-label">{copy.closestMatches}</span>
             {data && (
               <span className={`fl-chip ${data.liveStarted ? "fl-chip-blue" : data.matched ? "fl-chip-green" : "fl-chip-amber"}`}>
-                {data.liveStarted ? "LIVE AMEX" : data.matched ? "SINGAPORE" : "NO FRESH MATCH"}
+                {data.liveStarted ? copy.live : data.matched ? copy.singapore : copy.noMatchChip}
               </span>
             )}
           </div>
-          {loading && <p className="fl-empty">Reading saved fares…</p>}
-          {!loading && data && data.matches.length === 0 && (
-            <p className="fl-empty">No United or Delta review fares for this route.</p>
-          )}
+          {loading && <p className="fl-empty">{copy.readingFares}</p>}
+          {!loading && data && data.matches.length === 0 && <p className="fl-empty">{copy.emptyRoute}</p>}
           <div className="fl-rows">
             {data?.matches.map((row, index) => (
-              <FareRow key={`${row.reviewUrl}-${row.totalFare}-${row.departTime}`} row={row} best={index === 0} />
+              <FareRow key={`${row.reviewUrl}-${row.totalFare}-${row.departTime}`} row={row} best={index === 0} lang={lang} />
             ))}
           </div>
         </section>
 
         <form onSubmit={onSearch} className="fl-panel fl-rail">
-          <div className="fl-rail-label">SAVED FARES</div>
+          <div className="fl-rail-label">{copy.savedFares}</div>
           <div className="fl-pair">
-            <AirportField label="FROM" value={origin} onChange={setOrigin} />
+            <AirportField label={copy.from} anyLabel={copy.any} lang={lang} value={origin} onChange={setOrigin} />
             <span className="fl-plane" aria-hidden="true">→</span>
-            <AirportField label="TO" value={destination} onChange={setDestination} />
+            <AirportField label={copy.to} anyLabel={copy.any} lang={lang} value={destination} onChange={setDestination} />
           </div>
           <div className="fl-steps">
-            <Stepper label="ADULTS" value={adults} onChange={setAdults} min={1} max={9} />
-            <Stepper label="MINORS" value={children} onChange={setChildren} min={0} max={8} />
+            <Stepper label={copy.adults} lang={lang} value={adults} onChange={setAdults} min={1} max={9} />
+            <Stepper label={copy.minors} lang={lang} value={children} onChange={setChildren} min={0} max={8} />
           </div>
           <label className="fl-target">
-            <span className="fl-step-label">TARGET</span>
+            <span className="fl-step-label">{copy.target}</span>
             <b>$</b>
             <input
               inputMode="decimal"
-              aria-label="Target"
+              aria-label={copy.target}
               value={target}
               onChange={(event) => setTarget(event.target.value)}
             />
           </label>
           <button type="submit" data-testid="flights-search-submit" disabled={searching} className="fl-search">
-            {searching ? "Searching…" : "Search"}
+            {searching ? copy.searching : copy.search}
           </button>
-          {error && (
+          {shownError && (
             <p className="fl-note" style={{ color: "var(--fl-coral)" }}>
-              {error}
+              {shownError}
             </p>
           )}
           {data && (
             <p className="fl-note" style={{ color: data.matched ? "var(--fl-green)" : "var(--fl-amber)" }}>
-              {data.note}
+              {fareNote(lang, data, liveFinished)}
             </p>
           )}
-          <p className="fl-help">
-            Search checks saved fares in Singapore first. A fare within $100 of the target finishes the search. If none
-            matches, a live Amex search starts on the Mac mini and takes up to about 2 minutes.
-          </p>
+          <p className="fl-help">{copy.help}</p>
         </form>
       </div>
     </div>
@@ -299,7 +293,8 @@ function AirlineMark({ code }: { code: string }) {
   return <img className="fl-logo" src={src} alt="" width={30} height={30} />;
 }
 
-function FareRow({ row, best }: { row: FareMatch; best: boolean }) {
+function FareRow({ row, best, lang }: { row: FareMatch; best: boolean; lang: FlightsLang }) {
+  const copy = flightsCopy(lang);
   const close = Math.abs(row.diff) <= 100;
   const code = airlineCode(row.airline);
   const from = flightAirportInfo(row.origin);
@@ -309,9 +304,9 @@ function FareRow({ row, best }: { row: FareMatch; best: boolean }) {
       <AirlineMark code={code} />
       <div className="fl-id">
         <div className="fl-airline">
-          <span>{row.airline}</span>
-          {row.cabin && <span className="fl-chip fl-chip-blue">{row.cabin.toUpperCase()}</span>}
-          {best && <span className="fl-chip fl-chip-green">BEST</span>}
+          <span>{airlineName(row.airline, lang)}</span>
+          {row.cabin && <span className="fl-chip fl-chip-blue">{cabinLabel(row.cabin, lang)}</span>}
+          {best && <span className="fl-chip fl-chip-green">{copy.best}</span>}
         </div>
         <div className="fl-route">
           <span aria-hidden="true">{flagEmoji(from?.country ?? "US")}</span>
@@ -322,17 +317,17 @@ function FareRow({ row, best }: { row: FareMatch; best: boolean }) {
         </div>
       </div>
       <div className="fl-when">
-        <div className="fl-when-day">{shortDay(row.departDate)}</div>
+        <div className="fl-when-day">{shortDay(row.departDate, lang)}</div>
         <div className="fl-mono">
-          {row.flight ? `${row.flight} · ` : ""}
-          {row.departTime} → {row.arriveTime}
+          {row.flight ? `${localizeSchedule(row.flight, lang)} · ` : ""}
+          {localizeSchedule(row.departTime, lang)} → {row.arriveTime}
           {row.arriveNextDay ? " +1" : ""}
         </div>
       </div>
       <div className="fl-meta">
-        <div className="fl-mono">{duration(row.durationMinutes)}</div>
+        <div className="fl-mono">{durationLabel(row.durationMinutes, lang)}</div>
         <div className="fl-stops" style={{ color: row.stops === 0 ? "var(--fl-green)" : "var(--fl-dim)" }}>
-          {stops(row)}
+          {stopsLabel(row.stops, row.stopAirports, lang)}
         </div>
       </div>
       <div className="fl-price">
@@ -344,7 +339,7 @@ function FareRow({ row, best }: { row: FareMatch; best: boolean }) {
         </div>
       </div>
       <a className="fl-review" href={row.reviewUrl} target="_blank" rel="noreferrer">
-        Review
+        {copy.review}
       </a>
     </article>
   );
@@ -352,21 +347,25 @@ function FareRow({ row, best }: { row: FareMatch; best: boolean }) {
 
 function AirportField({
   label,
+  anyLabel,
+  lang,
   value,
   onChange,
 }: {
   label: string;
+  anyLabel: string;
+  lang: FlightsLang;
   value: string;
   onChange: (value: string) => void;
 }) {
   return (
     <label className="fl-field">
       <span>{label}</span>
-      <select aria-label={label === "FROM" ? "From" : "To"} value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">Any</option>
+      <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+        <option value="">{anyLabel}</option>
         {FLIGHT_AIRPORTS.map((airport) => (
           <option key={airport.code} value={airport.code}>
-            {flagEmoji(airport.country)} {airport.code} · {airport.label}
+            {flagEmoji(airport.country)} {airport.code} · {airportCity(airport.label, airport.zh, lang)}
           </option>
         ))}
       </select>
@@ -376,38 +375,31 @@ function AirportField({
 
 function Stepper({
   label,
+  lang,
   value,
   onChange,
   min,
   max,
 }: {
   label: string;
+  lang: FlightsLang;
   value: string;
   onChange: (value: string) => void;
   min: number;
   max: number;
 }) {
+  const copy = flightsCopy(lang);
   const current = Number(value) || min;
   return (
     <div className="fl-step">
-      <button
-        type="button"
-        aria-label={`Fewer ${label.toLowerCase()}`}
-        disabled={current <= min}
-        onClick={() => onChange(String(current - 1))}
-      >
+      <button type="button" aria-label={copy.fewer(label)} disabled={current <= min} onClick={() => onChange(String(current - 1))}>
         −
       </button>
       <span className="fl-step-mid">
         <strong>{current}</strong>
         <span className="fl-step-label">{label}</span>
       </span>
-      <button
-        type="button"
-        aria-label={`More ${label.toLowerCase()}`}
-        disabled={current >= max}
-        onClick={() => onChange(String(current + 1))}
-      >
+      <button type="button" aria-label={copy.more(label)} disabled={current >= max} onClick={() => onChange(String(current + 1))}>
         +
       </button>
     </div>

@@ -252,16 +252,20 @@ export async function searchFares(input: {
   }
 
   let liveStarted = false;
+  let liveState: FareSearch["liveState"] = null;
   let requestId: string | null = null;
   if (!matched && input.live) {
     const live = await startLiveSearch(query);
     if (live.requestId) {
       liveStarted = true;
+      liveState = "started";
       requestId = live.requestId;
       note += " Starting a live Amex search. Up to about 2 minutes.";
     } else if (live.reason === "unconfigured") {
+      liveState = "unconfigured";
       note += " A live Amex search runs on the Mac mini and takes up to about 2 minutes. Refresh this page after it finishes.";
     } else {
+      liveState = "unavailable";
       note += " The live search could not be started from this website.";
     }
   } else if (!matched) {
@@ -281,6 +285,7 @@ export async function searchFares(input: {
     matched,
     note,
     liveStarted,
+    liveState,
     requestId,
   };
 }
