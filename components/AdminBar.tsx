@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 const TOOLS = [
   { href: "/mobile", label: "Farm" },
   { href: "/stock", label: "Stock" },
+  { href: "/flights", label: "Flights" },
 ] as const;
 
 export function AdminBar({

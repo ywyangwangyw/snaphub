@@ -52,7 +52,7 @@ function LoginForm() {
           </div>
           <h1 className="text-xl font-semibold text-white">Admin Access</h1>
           <p className="mt-2 text-sm text-white/50">
-            SnapHub Global · Farm and Stockwatch
+            SnapHub Global · Farm, Stockwatch, and Flights
           </p>
         </div>
 

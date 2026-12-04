@@ -1,0 +1,39 @@
+export type FareMatch = {
+  airline: string;
+  flight: string;
+  origin: string;
+  destination: string;
+  departDate: string;
+  departTime: string;
+  arriveTime: string;
+  arriveNextDay: boolean;
+  stops: number;
+  stopAirports: string;
+  durationMinutes: number | null;
+  totalFare: number;
+  diff: number;
+  cabin: string;
+  adults: number;
+  children: number;
+  observedAt: string;
+  reviewUrl: string;
+};
+
+export type FareSearch = {
+  origin: string;
+  destination: string;
+  adults: number;
+  children: number;
+  target: number;
+  relaxed: boolean;
+  fares: number;
+  searches: number;
+  lastSeen: string | null;
+  considered: number;
+  inBand: number;
+  matches: FareMatch[];
+  matched: boolean;
+  note: string;
+  liveStarted: boolean;
+  requestId: string | null;
+};
