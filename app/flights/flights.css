@@ -615,6 +615,27 @@
   border-color: var(--fl-hair-strong);
 }
 
+.fl-section {
+  display: flex;
+  gap: 6px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 12px 22px 0;
+}
+
+.fl-section a {
+  border-radius: 999px;
+  padding: 4px 10px;
+  color: var(--fl-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fl-section a.is-active {
+  background: color-mix(in srgb, var(--fl-ink) 10%, transparent);
+  color: var(--fl-ink);
+}
+
 .fl-bar {
   border-bottom: 1px solid var(--fl-hair);
   background: color-mix(in srgb, var(--fl-surface) 72%, transparent);

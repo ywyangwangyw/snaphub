@@ -165,7 +165,8 @@ export function FlightsDesk({ lang, role }: { lang: FlightsLang; role: "admin" |
   const adultCount = Number(adults) || 1;
   const minorCount = Number(children) || 0;
   const party = partyLine(adultCount, minorCount, lang);
-  const shownError = error === "Fare search failed." ? copy.searchFailed : error;
+  const shownError =
+    error === "Fare search failed." ? copy.searchFailed : error === "search_quota" ? copy.quotaUsed : error;
 
   return (
     <div className="flights-main">

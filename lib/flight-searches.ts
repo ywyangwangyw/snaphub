@@ -67,6 +67,10 @@ function faresSql() {
   return sql;
 }
 
+export function ensureFlightSearches(): Promise<void> {
+  return ensureSearchTable();
+}
+
 function ensureSearchTable(): Promise<void> {
   if (!ready) {
     ready = faresSql()
@@ -87,6 +91,11 @@ function ensureSearchTable(): Promise<void> {
           CREATE INDEX IF NOT EXISTS user_search_user_time ON user_search (lower(username), created_at DESC)
         `),
       )
+      .then(() =>
+        faresSql().query(`
+          ALTER TABLE "user" ADD COLUMN IF NOT EXISTS search_quota integer
+        `),
+      )
       .then(() => undefined)
       .catch((err) => {
         ready = null;
@@ -103,6 +112,43 @@ function int(value: unknown): number {
 
 function text(value: unknown): string {
   return typeof value === "string" ? value : "";
+}
+
+/** A null quota is unlimited. Otherwise the account can search while used is below the cap. */
+export function searchAllowed(used: number, quota: number | null): boolean {
+  if (quota === null) return true;
+  return used < quota;
+}
+
+/**
+ * Record one Search click if this account still has quota.
+ * Accounts with no quota set are unlimited. Admin searches do not call this.
+ */
+export async function takeFlightSearch(entry: {
+  username: string;
+  origin: string;
+  destination: string;
+  adults: number;
+  children: number;
+  target: number;
+}): Promise<"ok" | "quota"> {
+  const username = searchFilter(entry.username);
+  if (!username) return "quota";
+  await ensureSearchTable();
+  const rows = (await faresSql().query(
+    `INSERT INTO user_search (username, origin, destination, adults, children, target)
+     SELECT $1, $2, $3, $4, $5, $6
+     WHERE EXISTS (
+       SELECT 1 FROM "user" u
+       WHERE lower(u.username) = lower($1)
+         AND (u.search_quota IS NULL OR u.search_quota > (
+           SELECT count(*) FROM user_search s WHERE lower(s.username) = lower($1)
+         ))
+     )
+     RETURNING id`,
+    [username, entry.origin, entry.destination, entry.adults, entry.children, entry.target],
+  )) as Array<{ id?: unknown }>;
+  return rows.length > 0 ? "ok" : "quota";
 }
 
 /** Remember one Search click. A logging failure does not fail the fare search. */

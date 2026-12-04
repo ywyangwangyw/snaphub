@@ -1,10 +1,19 @@
 import { timingSafeEqual } from "crypto";
+import { ensureFlightSearches } from "@/lib/flight-searches";
 import { readFileSync } from "fs";
 import { neon } from "@neondatabase/serverless";
 import { homedir } from "os";
 import { join } from "path";
 
 const USERNAME = /^[A-Za-z0-9._@+-]{1,64}$/;
+
+/** Empty means unlimited. A whole number from 0 to 100000 is a search cap. */
+export function quotaInput(value: unknown): number | null | "invalid" {
+  if (value === null || value === "") return null;
+  const n = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : NaN;
+  if (!Number.isInteger(n) || n < 0 || n > 100_000) return "invalid";
+  return n;
+}
 
 export function registrationInput(username: string, password: string): "ok" | "invalid" {
   const name = username.trim();
@@ -53,6 +62,11 @@ function ensureUserTable(): Promise<void> {
           ALTER TABLE "user" ADD COLUMN IF NOT EXISTS approved boolean NOT NULL DEFAULT true
         `),
       )
+      .then(() =>
+        faresSql().query(`
+          ALTER TABLE "user" ADD COLUMN IF NOT EXISTS search_quota integer
+        `),
+      )
       .then(() => undefined)
       .catch((err) => {
         ready = null;
@@ -76,7 +90,13 @@ export type FlightLogin =
 
 export type PendingUser = { username: string; createdAt: string };
 
-export type FlightAccount = { username: string; createdAt: string; approved: boolean };
+export type FlightAccount = {
+  username: string;
+  createdAt: string;
+  approved: boolean;
+  searches: number;
+  quota: number | null;
+};
 
 /** Check a username and password against the fare database "user" table. */
 export async function findFlightUser(username: string, password: string): Promise<FlightLogin> {
@@ -118,22 +138,45 @@ function approvedFlag(value: unknown): boolean {
   return !(value === false || value === "f" || value === 0 || value === "false");
 }
 
+function quotaValue(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const n = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  if (!Number.isInteger(n) || n < 0) return null;
+  return n;
+}
+
 export async function listFlightUsers(): Promise<FlightAccount[]> {
   await ensureUserTable();
+  await ensureFlightSearches();
   const rows = (await faresSql().query(`
-    SELECT username,
-           to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at,
-           approved
-    FROM "user"
-    ORDER BY approved ASC, created_at DESC
-  `)) as Array<{ username?: unknown; created_at?: unknown; approved?: unknown }>;
+    SELECT u.username,
+           to_char(u.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at,
+           u.approved,
+           u.search_quota,
+           (SELECT count(*) FROM user_search s WHERE lower(s.username) = lower(u.username)) AS searches
+    FROM "user" u
+    ORDER BY u.approved ASC, u.created_at DESC
+  `)) as Array<{ username?: unknown; created_at?: unknown; approved?: unknown; search_quota?: unknown; searches?: unknown }>;
   return rows
     .map((row) => ({
       username: typeof row.username === "string" ? row.username : "",
       createdAt: typeof row.created_at === "string" ? row.created_at : "",
       approved: approvedFlag(row.approved),
+      searches: Math.max(0, Math.trunc(Number(row.searches) || 0)),
+      quota: quotaValue(row.search_quota),
     }))
     .filter((row) => row.username);
+}
+
+export async function setSearchQuota(username: string, quota: number | null): Promise<boolean> {
+  const name = username.trim();
+  if (!USERNAME.test(name) || quotaInput(quota) === "invalid") return false;
+  await ensureUserTable();
+  const rows = (await faresSql().query(
+    `UPDATE "user" SET search_quota = $2 WHERE lower(username) = lower($1) RETURNING username`,
+    [name, quota],
+  )) as Array<{ username?: unknown }>;
+  return rows.length > 0;
 }
 
 export async function listPendingUsers(): Promise<PendingUser[]> {

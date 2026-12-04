@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { AdminBar } from "@/components/AdminBar";
 import { FlightsDesk } from "@/components/FlightsDesk";
+import { FlightsSectionNav } from "@/components/FlightsSectionNav";
 import { DEFAULT_FLIGHTS_LANG, DEFAULT_FLIGHTS_THEME, flightsCopy, type FlightsLang } from "@/lib/flights-copy";
 import "@/app/flights/flights.css";
 
@@ -56,8 +57,6 @@ export function FlightsShell({ role }: { role: "admin" | "user" }) {
           stock: copy.stock,
           signOut: copy.signOut,
           signingOut: copy.signingOut,
-          users: copy.users,
-          searches: copy.searches,
         }}
         extra={
           <div className="flex items-center gap-2">
@@ -76,6 +75,7 @@ export function FlightsShell({ role }: { role: "admin" | "user" }) {
         }
       />
       <div className="pt-14">
+        {role === "admin" ? <FlightsSectionNav /> : null}
         <FlightsDesk lang={lang} role={role} />
       </div>
     </div>
