@@ -4,6 +4,8 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { RegistrationNotice } from "@/components/RegistrationNotice";
+
 const TOOLS = [
   { href: "/mobile", label: "Farm" },
   { href: "/stock", label: "Stock" },
@@ -62,6 +64,7 @@ export function AdminBar({
           <span className="hidden text-sm font-semibold text-white sm:inline">{title}</span>
         </div>
         <div className="flex items-center gap-4">
+          {role === "admin" ? <RegistrationNotice /> : null}
           {extra}
           <button
             onClick={handleLogout}

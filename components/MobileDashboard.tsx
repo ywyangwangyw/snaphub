@@ -3,8 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 
-import { RegistrationNotice } from "@/components/RegistrationNotice";
-
 type MobileDashboardProps = {
   farmUrl: string;
 };
@@ -68,7 +66,6 @@ export function MobileDashboard({ farmUrl }: MobileDashboardProps) {
       </header>
 
       <div className="pt-14">
-        <RegistrationNotice />
         <div className="relative h-[calc(100vh-3.5rem)] w-full">
           {!iframeLoaded && (
             <div className="absolute inset-0 flex items-center justify-center bg-black">

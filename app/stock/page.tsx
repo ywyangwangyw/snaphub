@@ -1,7 +1,6 @@
 import { listAdapters } from "@stockwatch/adapters";
 
 import { AdminBar } from "@/components/AdminBar";
-import { RegistrationNotice } from "@/components/RegistrationNotice";
 import { Dashboard } from "@sw/app/dashboard";
 import { isDemo, loadData } from "@sw/lib/data";
 
@@ -20,9 +19,6 @@ export default async function StockPage() {
   return (
     <div className="min-h-screen bg-black">
       <AdminBar title="Stockwatch" />
-      <div className="pt-14">
-        <RegistrationNotice />
-      </div>
       <div className="stockwatch-root" data-theme="dark">
         <Dashboard
           items={products}
