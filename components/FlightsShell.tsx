@@ -74,7 +74,7 @@ export function FlightsShell({ role }: { role: "admin" | "user" }) {
         }
       />
       <div className="pt-14">
-        <FlightsDesk lang={lang} />
+        <FlightsDesk lang={lang} role={role} />
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
+import { amexSearchUrl, faresForRole } from "@/lib/amex-link";
 import { FLIGHT_AIRPORTS, flightAirportInfo } from "@/lib/flight-airports";
 import { airlineCode, airlineLogo, flagEmoji } from "@/lib/flight-brand";
 import {
@@ -70,7 +71,7 @@ function shortDay(iso: string, lang: FlightsLang): string {
   }).format(date);
 }
 
-export function FlightsDesk({ lang }: { lang: FlightsLang }) {
+export function FlightsDesk({ lang, role }: { lang: FlightsLang; role: "admin" | "user" }) {
   const [origin, setOrigin] = useState(DEFAULTS.origin);
   const [destination, setDestination] = useState(DEFAULTS.destination);
   const [adults, setAdults] = useState(DEFAULTS.adults);
@@ -204,7 +205,13 @@ export function FlightsDesk({ lang }: { lang: FlightsLang }) {
         <Kpi
           label={copy.faresCollected}
           value={data ? data.fares.toLocaleString("en-US") : "—"}
-          sub={data ? copy.singaporeLine(data.searches, when(data.lastSeen, lang)) : copy.readingLibrary}
+          sub={
+            data
+              ? role === "admin"
+                ? copy.singaporeLine(data.searches, when(data.lastSeen, lang))
+                : copy.seenLine(when(data.lastSeen, lang))
+              : copy.readingLibrary
+          }
           accent="var(--fl-blue)"
         />
       </section>
@@ -213,7 +220,7 @@ export function FlightsDesk({ lang }: { lang: FlightsLang }) {
         <section className="fl-panel fl-list" aria-label={copy.closestMatches}>
           <div className="fl-list-head">
             <span className="fl-rail-label">{copy.closestMatches}</span>
-            {data && (
+            {data && (role === "admin" || data.liveStarted || !data.matched) && (
               <span className={`fl-chip ${data.liveStarted ? "fl-chip-blue" : data.matched ? "fl-chip-green" : "fl-chip-amber"}`}>
                 {data.liveStarted ? copy.live : data.matched ? copy.singapore : copy.noMatchChip}
               </span>
@@ -222,10 +229,11 @@ export function FlightsDesk({ lang }: { lang: FlightsLang }) {
           {loading && <p className="fl-empty">{copy.readingFares}</p>}
           {!loading && data && data.matches.length === 0 && <p className="fl-empty">{copy.emptyRoute}</p>}
           <div className="fl-rows">
-            {data?.matches.map((row, index) => (
+            {faresForRole(data?.matches ?? [], role).map((row, index) => (
               <FareRow key={`${row.reviewUrl}-${row.totalFare}-${row.departTime}`} row={row} best={index === 0} lang={lang} />
             ))}
           </div>
+          {role !== "admin" && data && data.matches.length > 3 && <p className="fl-more">{copy.askAdmin}</p>}
         </section>
 
         <form onSubmit={onSearch} className="fl-panel fl-rail">
@@ -262,7 +270,7 @@ export function FlightsDesk({ lang }: { lang: FlightsLang }) {
               {fareNote(lang, data, liveFinished)}
             </p>
           )}
-          <p className="fl-help">{copy.help}</p>
+          <p className="fl-help">{role === "admin" ? copy.help : copy.helpUser}</p>
         </form>
       </div>
     </div>
@@ -338,7 +346,7 @@ function FareRow({ row, best, lang }: { row: FareMatch; best: boolean; lang: Fli
           {signed(row.diff)}
         </div>
       </div>
-      <a className="fl-review" href={row.reviewUrl} target="_blank" rel="noreferrer">
+      <a className="fl-review" href={amexSearchUrl(row.reviewUrl)} target="_blank" rel="noreferrer">
         {copy.review}
       </a>
     </article>
