@@ -463,6 +463,21 @@
   line-height: 1.4;
 }
 
+.fl-hold {
+  margin-bottom: 8px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--fl-amber) 14%, transparent);
+  padding: 8px 10px;
+  color: var(--fl-amber);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fl-hold-open {
+  background: color-mix(in srgb, var(--fl-green) 14%, transparent);
+  color: var(--fl-green);
+}
+
 .fl-more {
   margin-top: 8px;
   border-radius: 9px;
