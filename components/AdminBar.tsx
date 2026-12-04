@@ -27,7 +27,7 @@ export function AdminBar({
     setLoggingOut(true);
     try {
       await fetch("/api/mobile/logout", { method: "POST" });
-      window.location.href = role === "user" ? "/flights/login" : "/mobile/login";
+      window.location.href = role === "user" ? "/flights/login" : "/admin";
     } catch {
       setLoggingOut(false);
     }

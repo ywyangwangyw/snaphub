@@ -21,7 +21,7 @@ function LoginForm() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!password) return;
+    if (!username.trim() || !password) return;
     setError("");
     setLoading(true);
     try {

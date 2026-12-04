@@ -9,7 +9,9 @@ export function LayoutChrome({ children }: { children: React.ReactNode }) {
   const isAdminArea =
     pathname?.startsWith("/mobile") ||
     pathname?.startsWith("/stock") ||
-    pathname?.startsWith("/flights");
+    pathname?.startsWith("/flights") ||
+    pathname === "/admin" ||
+    pathname?.startsWith("/admin/");
 
   if (isAdminArea) {
     return <>{children}</>;

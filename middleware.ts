@@ -78,6 +78,12 @@ function requestHost(req: NextRequest) {
 export async function middleware(req: NextRequest) {
   const host = requestHost(req);
   const { pathname } = req.nextUrl;
+  if (pathname === "/mobile/login" || pathname.startsWith("/mobile/login/")) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/admin";
+    return NextResponse.redirect(url);
+  }
+
   const onFlightsHost = host === FLIGHTS_HOST;
   const effectivePath = onFlightsHost && pathname === "/" ? "/flights" : pathname;
 
@@ -100,7 +106,7 @@ export async function middleware(req: NextRequest) {
     if (isAdminApi(effectivePath)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const loginPath = isFlightsPath(effectivePath) ? "/flights/login" : "/mobile/login";
+    const loginPath = isFlightsPath(effectivePath) ? "/flights/login" : "/admin";
     const loginUrl = new URL(loginPath, req.url);
     loginUrl.searchParams.set(
       "from",

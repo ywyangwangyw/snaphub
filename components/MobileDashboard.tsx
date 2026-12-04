@@ -15,7 +15,7 @@ export function MobileDashboard({ farmUrl }: MobileDashboardProps) {
     setLoggingOut(true);
     try {
       await fetch("/api/mobile/logout", { method: "POST" });
-      window.location.href = "/mobile/login";
+      window.location.href = "/admin";
     } catch {
       setLoggingOut(false);
     }
