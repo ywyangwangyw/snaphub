@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
-async function verifyToken(token: string, secret: string): Promise<boolean> {
-  if (!token || !token.includes(".")) return false;
-  const [payload, sig] = token.split(".");
+type Session = { role: "admin" | "user" };
+
+async function readSession(token: string, secret: string): Promise<Session | null> {
+  if (!token || !token.includes(".")) return null;
+  const dot = token.lastIndexOf(".");
+  const payload = token.slice(0, dot);
+  const sig = token.slice(dot + 1);
   try {
     const encoder = new TextEncoder();
     const key = await crypto.subtle.importKey(
@@ -16,13 +20,15 @@ async function verifyToken(token: string, secret: string): Promise<boolean> {
     const expected = Array.from(new Uint8Array(expectedBuf))
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
-    if (sig !== expected) return false;
+    if (sig !== expected) return null;
     const parts = payload.split(":");
-    const expires = Number(parts[1]);
-    if (!Number.isFinite(expires)) return false;
-    return Date.now() / 1000 < expires;
+    const expires = Number(parts[parts.length - 1]);
+    if (!Number.isFinite(expires) || Date.now() / 1000 >= expires) return null;
+    if (parts[0] === "admin" && parts.length === 2) return { role: "admin" };
+    if (parts[0] === "user" && parts.length === 3 && parts[1]) return { role: "user" };
+    return null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -53,6 +59,14 @@ function isAdminPage(pathname: string) {
   );
 }
 
+function isFlightsPath(pathname: string) {
+  return pathname === "/flights" || pathname.startsWith("/flights/") || pathname === "/api/flights" || pathname.startsWith("/api/flights/");
+}
+
+function isFlightsLogin(pathname: string) {
+  return pathname === "/flights/login" || pathname === "/api/flights/login";
+}
+
 function requestHost(req: NextRequest) {
   return (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "")
     .split(",")[0]
@@ -73,18 +87,33 @@ export async function middleware(req: NextRequest) {
 
   const token = req.cookies.get("snaphub_admin")?.value;
   const secret = process.env.SESSION_SECRET;
-  const ok = Boolean(secret && token && (await verifyToken(token, secret)));
+  const session = secret && token ? await readSession(token, secret) : null;
 
-  if (!ok) {
+  if (isFlightsLogin(effectivePath)) {
+    if (session && effectivePath === "/flights/login") {
+      return NextResponse.redirect(new URL("/flights", req.url));
+    }
+    return NextResponse.next();
+  }
+
+  if (!session) {
     if (isAdminApi(effectivePath)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const loginUrl = new URL("/mobile/login", req.url);
+    const loginPath = isFlightsPath(effectivePath) ? "/flights/login" : "/mobile/login";
+    const loginUrl = new URL(loginPath, req.url);
     loginUrl.searchParams.set(
       "from",
       onFlightsHost ? `https://${FLIGHTS_HOST}${pathname}${req.nextUrl.search}` : effectivePath,
     );
     return NextResponse.redirect(loginUrl);
+  }
+
+  if (session.role === "user" && !isFlightsPath(effectivePath)) {
+    if (isAdminApi(effectivePath)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    return NextResponse.redirect(new URL("/flights", req.url));
   }
 
   if (onFlightsHost && pathname === "/") {
@@ -108,6 +137,7 @@ export const config = {
     "/api/snapshots",
     "/flights",
     "/flights/:path*",
+    "/flights/login",
     "/api/flights",
     "/api/flights/:path*",
     "/",

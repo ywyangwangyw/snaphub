@@ -13,18 +13,21 @@ const TOOLS = [
 export function AdminBar({
   title,
   extra,
+  role = "admin",
 }: {
   title: string;
   extra?: ReactNode;
+  role?: "admin" | "user";
 }) {
   const pathname = usePathname();
   const [loggingOut, setLoggingOut] = useState(false);
+  const tools = role === "user" ? TOOLS.filter((tool) => tool.href === "/flights") : TOOLS;
 
   async function handleLogout() {
     setLoggingOut(true);
     try {
       await fetch("/api/mobile/logout", { method: "POST" });
-      window.location.href = "/mobile/login";
+      window.location.href = role === "user" ? "/flights/login" : "/mobile/login";
     } catch {
       setLoggingOut(false);
     }
@@ -39,7 +42,7 @@ export function AdminBar({
           </Link>
           <span className="text-white/20">|</span>
           <nav className="flex items-center gap-1">
-            {TOOLS.map((tool) => {
+            {tools.map((tool) => {
               const active = pathname === tool.href;
               return (
                 <Link
