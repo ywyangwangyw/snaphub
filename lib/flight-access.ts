@@ -31,7 +31,12 @@ function needsAuth(pathname: string): boolean {
 }
 
 function userMaySearch(pathname: string): boolean {
-  return pathname === "/flights" || pathname === "/api/flights" || pathname.startsWith("/api/flights/live");
+  return (
+    pathname === "/flights" ||
+    pathname === "/api/flights" ||
+    pathname === "/api/flights/sync" ||
+    pathname.startsWith("/api/flights/live")
+  );
 }
 
 /** Decide whether this session may open the path. Login pages stay public. */

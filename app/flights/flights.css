@@ -304,6 +304,25 @@
   font-variant-numeric: tabular-nums;
 }
 
+.fl-hold-col {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fl-sync {
+  border: 0;
+  background: transparent;
+  color: var(--fl-blue);
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fl-sync:disabled {
+  color: var(--fl-dim);
+}
+
 .fl-review {
   color: var(--fl-blue);
   font-size: 12px;

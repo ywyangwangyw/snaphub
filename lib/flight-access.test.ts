@@ -27,6 +27,7 @@ test("an approved account can search and cannot manage registrations", () => {
   assert.equal(gate("user", "/flights").kind, "next");
   assert.equal(gate("user", "/api/flights").kind, "next");
   assert.equal(gate("user", "/api/flights/live").kind, "next");
+  assert.equal(gate("user", "/api/flights/sync").kind, "next");
   assert.deepEqual(gate("user", "/flights/pending"), { kind: "redirect", pathname: "/flights" });
   assert.deepEqual(gate("user", "/flights/approvals"), { kind: "redirect", pathname: "/flights" });
   assert.deepEqual(gate("user", "/flights/users"), { kind: "redirect", pathname: "/flights" });
