@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
-import { faresForRole, holdExpired, reviewHref } from "@/lib/amex-link";
+import { faresForRole } from "@/lib/amex-link";
 import { FLIGHT_AIRPORTS, flightAirportInfo } from "@/lib/flight-airports";
 import { airlineCode, airlineLogo, flagEmoji } from "@/lib/flight-brand";
 import {
@@ -162,8 +162,6 @@ export function FlightsDesk({ lang, role }: { lang: FlightsLang; role: "admin" |
 
   const best = data?.matches[0];
   const visible = faresForRole(data?.matches ?? [], role);
-  const expiredCount = visible.filter((row) => holdExpired(row.observedAt)).length;
-  const holdState = expiredCount === 0 ? "open" : expiredCount === visible.length ? "expired" : "mixed";
   const adultCount = Number(adults) || 1;
   const minorCount = Number(children) || 0;
   const party = partyLine(adultCount, minorCount, lang);
@@ -231,11 +229,6 @@ export function FlightsDesk({ lang, role }: { lang: FlightsLang; role: "admin" |
           </div>
           {loading && <p className="fl-empty">{copy.readingFares}</p>}
           {!loading && data && data.matches.length === 0 && <p className="fl-empty">{copy.emptyRoute}</p>}
-          {!loading && visible.length > 0 && (
-            <p className={holdState === "open" ? "fl-hold fl-hold-open" : "fl-hold"}>
-              {holdState === "open" ? copy.holdOpen : holdState === "expired" ? copy.holdExpired : copy.holdMixed}
-            </p>
-          )}
           <div className="fl-rows">
             {visible.map((row, index) => (
               <FareRow key={`${row.reviewUrl}-${row.totalFare}-${row.departTime}`} row={row} best={index === 0} lang={lang} />
@@ -311,7 +304,6 @@ function AirlineMark({ code }: { code: string }) {
 
 function FareRow({ row, best, lang }: { row: FareMatch; best: boolean; lang: FlightsLang }) {
   const copy = flightsCopy(lang);
-  const expired = holdExpired(row.observedAt);
   const close = Math.abs(row.diff) <= 100;
   const code = airlineCode(row.airline);
   const from = flightAirportInfo(row.origin);
@@ -324,9 +316,6 @@ function FareRow({ row, best, lang }: { row: FareMatch; best: boolean; lang: Fli
           <span>{airlineName(row.airline, lang)}</span>
           {row.cabin && <span className="fl-chip fl-chip-blue">{cabinLabel(row.cabin, lang)}</span>}
           {best && <span className="fl-chip fl-chip-green">{copy.best}</span>}
-          <span className={expired ? "fl-chip fl-chip-amber" : "fl-chip fl-chip-green"}>
-            {expired ? copy.holdExpiredChip : copy.holdOpenChip}
-          </span>
         </div>
         <div className="fl-route">
           <span aria-hidden="true">{flagEmoji(from?.country ?? "US")}</span>
@@ -358,7 +347,7 @@ function FareRow({ row, best, lang }: { row: FareMatch; best: boolean; lang: Fli
           {signed(row.diff)}
         </div>
       </div>
-      <a className="fl-review" href={reviewHref(row.reviewUrl, row.observedAt)} target="_blank" rel="noreferrer">
+      <a className="fl-review" href={row.reviewUrl} target="_blank" rel="noreferrer">
         {copy.review}
       </a>
     </article>
