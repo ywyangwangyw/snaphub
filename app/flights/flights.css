@@ -194,17 +194,67 @@
 }
 
 .fl-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1.45fr) minmax(0, 1.05fr) minmax(0, 0.8fr) 88px 58px 64px;
   align-items: center;
-  gap: 8px 14px;
+  column-gap: 12px;
   border-radius: 9px;
   background: var(--fl-well);
-  padding: 8px 9px;
+  padding: 8px 12px 8px 9px;
+}
+
+@media (max-width: 760px) {
+  .fl-row {
+    grid-template-columns: 30px minmax(0, 1fr) 80px 52px 58px;
+    grid-template-areas:
+      "logo id id id id"
+      "logo when when when when"
+      "logo meta meta meta meta"
+      "logo price status review review";
+    row-gap: 4px;
+  }
+
+  .fl-row > .fl-logo {
+    grid-area: logo;
+    align-self: start;
+    margin-top: 2px;
+  }
+
+  .fl-id {
+    grid-area: id;
+  }
+
+  .fl-when {
+    grid-area: when;
+  }
+
+  .fl-meta {
+    grid-area: meta;
+  }
+
+  .fl-price {
+    grid-area: price;
+  }
+
+  .fl-row .fl-status {
+    grid-area: status;
+    justify-self: center;
+  }
+
+  .fl-review {
+    grid-area: review;
+  }
+
+  .fl-airline {
+    flex-wrap: wrap;
+  }
+
+  .fl-airline-name {
+    flex: 0 0 auto;
+  }
 }
 
 .fl-id {
-  flex: 1 1 190px;
   min-width: 0;
 }
 
@@ -232,11 +282,31 @@
 
 .fl-airline {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   font-size: 12.5px;
   font-weight: 600;
+}
+
+.fl-airline-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fl-cabin {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fl-airline .fl-chip-green {
+  flex: 0 0 auto;
 }
 
 .fl-route {
@@ -258,13 +328,9 @@
   font-size: 9px;
 }
 
-.fl-when {
-  flex: 0 1 150px;
-}
-
+.fl-when,
 .fl-meta {
-  flex: 1 1 120px;
-  min-width: 90px;
+  min-width: 0;
 }
 
 .fl-when-day {
@@ -273,20 +339,25 @@
 }
 
 .fl-mono {
+  overflow: hidden;
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-variant-numeric: tabular-nums;
   font-size: 10.5px;
   color: var(--fl-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .fl-stops {
   margin-top: 2px;
+  overflow: hidden;
   font-size: 10px;
   font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .fl-price {
-  margin-left: auto;
   text-align: right;
 }
 
@@ -304,30 +375,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-.fl-hold-col {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.fl-sync {
-  border: 0;
-  background: transparent;
-  color: var(--fl-blue);
-  padding: 0;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.fl-sync:disabled {
-  color: var(--fl-dim);
+.fl-status {
+  justify-self: center;
 }
 
 .fl-review {
+  justify-self: end;
   color: var(--fl-blue);
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .fl-review:hover {

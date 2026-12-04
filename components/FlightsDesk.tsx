@@ -82,8 +82,6 @@ export function FlightsDesk({ lang, role }: { lang: FlightsLang; role: "admin" |
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
   const [liveFinished, setLiveFinished] = useState(false);
-  const [syncing, setSyncing] = useState("");
-  const [syncError, setSyncError] = useState("");
   const copy = flightsCopy(lang);
 
   async function load(live: boolean) {
@@ -147,35 +145,6 @@ export function FlightsDesk({ lang, role }: { lang: FlightsLang; role: "admin" |
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data?.requestId, data?.liveStarted]);
-
-  async function syncRow(row: FareMatch) {
-    setSyncing(row.reviewUrl);
-    setSyncError("");
-    try {
-      const res = await fetch("/api/flights/sync", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reviewUrl: row.reviewUrl, airline: row.airline, totalFare: row.totalFare }),
-      });
-      const body = (await res.json()) as { reviewUrl?: string; observedAt?: string; error?: string };
-      if (!res.ok || !body.reviewUrl || !body.observedAt) throw new Error(body.error || "Sync failed.");
-      setData((current) => {
-        if (!current) return current;
-        return {
-          ...current,
-          matches: current.matches.map((fare) =>
-            fare.reviewUrl === row.reviewUrl
-              ? { ...fare, reviewUrl: body.reviewUrl!, observedAt: body.observedAt! }
-              : fare,
-          ),
-        };
-      });
-    } catch (err) {
-      setSyncError(err instanceof Error ? err.message : "Sync failed.");
-    } finally {
-      setSyncing("");
-    }
-  }
 
   async function onSearch(event: FormEvent) {
     event.preventDefault();
@@ -267,11 +236,8 @@ export function FlightsDesk({ lang, role }: { lang: FlightsLang; role: "admin" |
                 row={row}
                 best={index === 0}
                 lang={lang}
-                syncing={syncing === row.reviewUrl}
-                onSync={() => syncRow(row)}
               />
             ))}
-            {syncError && <p className="fl-note">{syncError}</p>}
           </div>
           {role !== "admin" && data && data.matches.length > 3 && <p className="fl-more">{copy.askAdmin}</p>}
         </section>
@@ -345,14 +311,10 @@ function FareRow({
   row,
   best,
   lang,
-  syncing,
-  onSync,
 }: {
   row: FareMatch;
   best: boolean;
   lang: FlightsLang;
-  syncing: boolean;
-  onSync: () => void;
 }) {
   const copy = flightsCopy(lang);
   const fresh = fareFreshness(row.observedAt);
@@ -365,8 +327,12 @@ function FareRow({
       <AirlineMark code={code} />
       <div className="fl-id">
         <div className="fl-airline">
-          <span>{airlineName(row.airline, lang)}</span>
-          {row.cabin && <span className="fl-chip fl-chip-blue">{cabinLabel(row.cabin, lang)}</span>}
+          <span className="fl-airline-name">{airlineName(row.airline, lang)}</span>
+          {row.cabin && (
+            <span className="fl-chip fl-chip-blue fl-cabin" title={cabinLabel(row.cabin, lang)}>
+              {cabinLabel(row.cabin, lang)}
+            </span>
+          )}
           {best && <span className="fl-chip fl-chip-green">{copy.best}</span>}
         </div>
         <div className="fl-route">
@@ -399,19 +365,12 @@ function FareRow({
           {signed(row.diff)}
         </div>
       </div>
-      <div className="fl-hold-col">
-        <span className={fresh === "live" ? "fl-chip fl-chip-green" : "fl-chip fl-chip-amber"}>
-          {fresh === "live" ? copy.linkLive : copy.linkStale}
-        </span>
-        {fresh === "stale" && (
-          <button type="button" className="fl-sync" disabled={syncing} onClick={onSync}>
-            {syncing ? copy.syncingFare : copy.syncFare}
-          </button>
-        )}
-        <a className="fl-review" href={row.reviewUrl} target="_blank" rel="noreferrer">
-          {copy.review}
-        </a>
-      </div>
+      <span className={fresh === "live" ? "fl-chip fl-chip-green fl-status" : "fl-chip fl-chip-amber fl-status"}>
+        {fresh === "live" ? copy.linkLive : copy.linkStale}
+      </span>
+      <a className="fl-review" href={row.reviewUrl} target="_blank" rel="noreferrer">
+        {copy.review}
+      </a>
     </article>
   );
 }
