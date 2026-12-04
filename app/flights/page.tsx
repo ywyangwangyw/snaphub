@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 
 import { AdminBar } from "@/components/AdminBar";
+import { FlightApprovals } from "@/components/FlightApprovals";
 import { FlightsDesk } from "@/components/FlightsDesk";
 import { parseSession } from "@/lib/admin";
 
@@ -18,6 +19,7 @@ export default async function FlightsPage() {
   return (
     <div className="min-h-screen bg-black pt-14">
       <AdminBar title="Flights" role={session?.role ?? "user"} />
+      {session?.role === "admin" ? <FlightApprovals /> : null}
       <FlightsDesk />
     </div>
   );

@@ -91,6 +91,12 @@ function LoginForm() {
           >
             {loading ? "Signing in..." : "Sign in"}
           </button>
+          <Link
+            href="/flights/register"
+            className="block w-full rounded-full border border-white/15 py-3 text-center text-sm font-medium text-white/80 transition hover:border-white/30 hover:text-white"
+          >
+            Register
+          </Link>
         </form>
       </div>
     </div>

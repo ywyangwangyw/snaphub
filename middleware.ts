@@ -64,7 +64,12 @@ function isFlightsPath(pathname: string) {
 }
 
 function isFlightsLogin(pathname: string) {
-  return pathname === "/flights/login" || pathname === "/api/flights/login";
+  return (
+    pathname === "/flights/login" ||
+    pathname === "/flights/register" ||
+    pathname === "/api/flights/login" ||
+    pathname === "/api/flights/register"
+  );
 }
 
 function requestHost(req: NextRequest) {
@@ -96,7 +101,7 @@ export async function middleware(req: NextRequest) {
   const session = secret && token ? await readSession(token, secret) : null;
 
   if (isFlightsLogin(effectivePath)) {
-    if (session && effectivePath === "/flights/login") {
+    if (session && (effectivePath === "/flights/login" || effectivePath === "/flights/register")) {
       return NextResponse.redirect(new URL("/flights", req.url));
     }
     return NextResponse.next();

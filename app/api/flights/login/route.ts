@@ -27,11 +27,14 @@ export async function POST(req: NextRequest) {
 
   try {
     const found = await findFlightUser(username, password);
-    if (!found) {
+    if (found.status === "pending") {
+      return NextResponse.json({ error: "An admin still needs to approve this account." }, { status: 403 });
+    }
+    if (found.status !== "ok") {
       return NextResponse.json({ error: "Invalid username or password." }, { status: 401 });
     }
     const res = NextResponse.json({ ok: true, role: "user" });
-    res.cookies.set(ADMIN_COOKIE, makeUserToken(found, secret), adminCookieOptions(req.nextUrl.hostname));
+    res.cookies.set(ADMIN_COOKIE, makeUserToken(found.username, secret), adminCookieOptions(req.nextUrl.hostname));
     return res;
   } catch {
     return NextResponse.json({ error: "Sign-in is unavailable right now." }, { status: 500 });

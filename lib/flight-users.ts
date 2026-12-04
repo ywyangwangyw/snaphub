@@ -42,6 +42,11 @@ function ensureUserTable(): Promise<void> {
           CREATE UNIQUE INDEX IF NOT EXISTS user_username_lower ON "user" (lower(username))
         `),
       )
+      .then(() =>
+        faresSql().query(`
+          ALTER TABLE "user" ADD COLUMN IF NOT EXISTS approved boolean NOT NULL DEFAULT true
+        `),
+      )
       .then(() => undefined)
       .catch((err) => {
         ready = null;
@@ -58,18 +63,72 @@ function samePassword(stored: string, given: string): boolean {
   return timingSafeEqual(a, b);
 }
 
+export type FlightLogin = { status: "ok"; username: string } | { status: "pending" } | { status: "invalid" };
+
+export type PendingUser = { username: string; createdAt: string };
+
 /** Check a username and password against the fare database "user" table. */
-export async function findFlightUser(username: string, password: string): Promise<string | null> {
+export async function findFlightUser(username: string, password: string): Promise<FlightLogin> {
   const name = username.trim();
-  if (!USERNAME.test(name) || !password) return null;
+  if (!USERNAME.test(name) || !password) return { status: "invalid" };
   await ensureUserTable();
   const rows = (await faresSql().query(
-    `SELECT username, password FROM "user" WHERE lower(username) = lower($1) LIMIT 1`,
+    `SELECT username, password, approved FROM "user" WHERE lower(username) = lower($1) LIMIT 1`,
     [name],
-  )) as Array<{ username?: unknown; password?: unknown }>;
+  )) as Array<{ username?: unknown; password?: unknown; approved?: unknown }>;
   const row = rows[0];
   const storedName = typeof row?.username === "string" ? row.username : "";
   const storedPassword = typeof row?.password === "string" ? row.password : "";
-  if (!storedName || !samePassword(storedPassword, password)) return null;
-  return storedName;
+  if (!storedName || !samePassword(storedPassword, password)) return { status: "invalid" };
+  const approved = row?.approved;
+  if (approved === false || approved === "f" || approved === 0) return { status: "pending" };
+  return { status: "ok", username: storedName };
+}
+
+export async function registerFlightUser(username: string, password: string): Promise<"ok" | "taken" | "invalid"> {
+  const name = username.trim();
+  if (!USERNAME.test(name) || password.length < 8) return "invalid";
+  await ensureUserTable();
+  try {
+    await faresSql().query(
+      `INSERT INTO "user" (username, password, approved) VALUES ($1, $2, false)`,
+      [name, password],
+    );
+    return "ok";
+  } catch (err) {
+    const code = typeof err === "object" && err && "code" in err ? String((err as { code?: unknown }).code) : "";
+    const message = err instanceof Error ? err.message : "";
+    if (code === "23505" || /duplicate|unique/i.test(message)) return "taken";
+    throw err;
+  }
+}
+
+export async function listPendingUsers(): Promise<PendingUser[]> {
+  await ensureUserTable();
+  const rows = (await faresSql().query(`
+    SELECT username,
+           to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at
+    FROM "user"
+    WHERE approved = false
+    ORDER BY created_at
+  `)) as Array<{ username?: unknown; created_at?: unknown }>;
+  return rows
+    .map((row) => ({
+      username: typeof row.username === "string" ? row.username : "",
+      createdAt: typeof row.created_at === "string" ? row.created_at : "",
+    }))
+    .filter((row) => row.username);
+}
+
+export async function decideRegistration(username: string, approve: boolean): Promise<boolean> {
+  const name = username.trim();
+  if (!USERNAME.test(name)) return false;
+  await ensureUserTable();
+  const rows = (await faresSql().query(
+    approve
+      ? `UPDATE "user" SET approved = true WHERE lower(username) = lower($1) AND approved = false RETURNING username`
+      : `DELETE FROM "user" WHERE lower(username) = lower($1) AND approved = false RETURNING username`,
+    [name],
+  )) as Array<{ username?: unknown }>;
+  return rows.length > 0;
 }
